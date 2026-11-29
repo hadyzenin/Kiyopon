@@ -17,9 +17,9 @@ module.exports = {
     if (daily == null || daily !== hady) { 
       const duit = Math.ceil(Math.random() * 20);
       setUser(event.senderID, 'yen', yen + duit);
-      setUser(event.senderID, 'exp', exp + 50);
+      setUser(event.senderID, 'exp', exp + 60);
       setUser(event.senderID, 'daily', hady);
-      api.sendMessage(`Kamu berhasil mengklaim *${duit} yen* dan *50 exp*.`, event.threadID, event.messageID);
+      api.sendMessage(`Kamu berhasil mengklaim *${duit} yen* dan *60 exp*.`, event.threadID, event.messageID);
     } else {
       api.sendMessage('Kamu sudah mengklaim hadiah harian.', event.threadID, event.messageID);
     }
