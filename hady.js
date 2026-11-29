@@ -330,16 +330,14 @@ async function downloadMedia(msg) {
 // YEN AND LV UP
         addData(event.senderID);
         data[event.senderID].chat++;
-        if (data[event.senderID].chat % 6 === 0) {
-            data[event.senderID].yen += 3;
-            data[event.senderID].exp += 3;
-            console.log(ayanokoji("yen") + `${data[event.senderID].nama} mendapatkan 2 Yen dan 3 Exp.`);
+        if (data[event.senderID].chat % 4 === 0) {
+            data[event.senderID].yen += 1;
+            data[event.senderID].exp += 2;
         }
         if (data[event.senderID].exp >= 100) {
             data[event.senderID].exp -= 100;
             data[event.senderID].level += 1;
             await api.sendMessage(`Selamat *${data[event.senderID].nama}*, Kamu telah naik ke level ${data[event.senderID].level}!`, event.threadID);
-            console.log(ayanokoji('level') + `${data[event.senderID].nama} naik level.`);
         }
         simpan();
 
