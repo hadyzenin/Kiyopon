@@ -30,7 +30,7 @@ module.exports = {
     const senderData = getData(senderID);
     const targetData = getData(targetID);
 
-    if (!targetData) {
+    if (!targetData || !targetData.name) {
       return api.sendMessage("User tujuan tidak ditemukan.", event.threadID, event.messageID);
     }
 
