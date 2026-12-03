@@ -45,14 +45,13 @@ function setUser(id, item, value) {
     data[id][item] = value;
   } else if (numberItem.includes(item)) {
     if (typeof value !== "number") {
-      return console.log(ayanokoji("database") + `${item} harus berupa angka.`);
+      return;
     }
     data[id][item] = value;
   } else {
-    return console.log(ayanokoji("database") + `Item "${item}" tidak ditemukan.`);
+    return;
   }
   simpan();
-  console.log(ayanokoji("database") + `${item} berhasil diperbarui.`);
 }
 
 function getData(id) {
@@ -401,7 +400,6 @@ const args = parts;
                 }
                 if (!ditemukan) {
                     const mirip = saran(cmd, listCmd);
-                    console.log(logo.info + `Tidak ada perintah ${cmd}.`);
                     return api.sendMessage(mirip ? `Mungkin maksud kamu *${awalan}${mirip}*?` : `Perintah *${cmd}* tidak ada, gunakan *${awalan}menu* buat lihat daftar perintah.`, event.threadID, event.messageID);
                 }
             } catch (error) {
