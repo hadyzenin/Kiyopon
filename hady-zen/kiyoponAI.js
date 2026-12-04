@@ -1,12 +1,9 @@
-/* Hady Zen'in */
-/* dibuat oleh Hady with love - Copyright HadyZenin 2026 */
-
- const fs = require('fs');
+const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
 const { aikey } = require('../dyzen');
 
-const HISTORY_FILE = path.join(__dirname, "dyai.json");
+const HISTORY_FILE = path.join(__dirname, "history.json");
 const MAX_HISTORY = 10;
 
 function loadHistory() {
@@ -28,6 +25,15 @@ function saveHistory(allHistory) {
 }
 
 async function DyAI(pesan, senderID) {
+  const teksBersih = String(pesan || "").trim().toLowerCase();
+
+  if (teksBersih === "reset") {
+    const allHistory = loadHistory();
+    delete allHistory[senderID];
+    saveHistory(allHistory);
+    return "Berhasil me-reset history percakapan.";
+  }
+
   const allHistory = loadHistory();
   if (!allHistory[senderID]) allHistory[senderID] = [];
 
