@@ -85,7 +85,7 @@ async function hadyBot() {
     if (isReconnecting) return;
     isReconnecting = true;
     const { version } = await fetchLatestBaileysVersion();
-    const { state, saveCreds } = await useMultiFileAuthState('./session');
+    const { state, saveCreds } = await useMultiFileAuthState('./hady-zen/session');
 
     const sock = makeWASocket({
         version,
