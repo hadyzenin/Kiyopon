@@ -1,3 +1,6 @@
+/* Hady Zen'in */
+/* dibuat oleh Hady with love - Copyright HadyZenin 2026 */
+
 const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
