@@ -41,6 +41,7 @@ module.exports = {
     kuldown: 30,
     peran: 0,
     tutor: "", 
+    kategori: "info"
   },
 
   Ayanokoji: async function ({ api, event, getData }) {
