@@ -21,6 +21,7 @@ const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLat
 
 const kiyopon = logo.ayanokoji;
 global.Ayanokoji = { awalan: awalan, nama: nama, warna: warna, admin: admin, logo: logo, imgbbkey: imgbbkey };
+if (!global.KiyotakaHandlers) global.KiyotakaHandlers = new Map();
 
 //DATA AYANOKOJI 
 let data = {};
@@ -311,6 +312,7 @@ async function downloadMedia(msg) {
             || quotedMsg?.videoMessage?.caption
             || "";
         event.repliedSender = quotedParticipant || null;
+        event.repliedMessageID = contextInfo?.stanzaId || null;
         event.repliedType = quotedMsg ? Object.keys(quotedMsg)[0] : null;
         event.isReply = !!quotedMsg;
         event.repliedMedia = null;
@@ -361,7 +363,49 @@ const isAdmin = admin.includes(senderNum)
                 return api.sendMessage("Error: " + e, event.threadID, event.messageID);
             });
         };
-        if (!body.startsWith(awalan)) return console.log(logo.chat + `${event.senderID}: ${body}`);
+
+        // ONREPLY AYANOKOJI
+        {
+            const bodyBersih = (body || "").trim()
+            if (event.isReply) {
+                const teksReply = bodyBersih
+                if (teksReply && !teksReply.startsWith(awalan)) {
+                    const repliedID = event.repliedMessageID || null
+                    const handler = repliedID ? global.KiyotakaHandlers?.get(repliedID) : null
+                    if (handler) {
+                        if (handler.sudahDijawab) {
+                            global.KiyotakaHandlers.delete(repliedID)
+                            return;
+                        }
+                        if (handler.owner && handler.owner !== event.senderID) {
+                            return;
+                        }
+                        if (handler.expires && Date.now() > handler.expires) {
+                            global.KiyotakaHandlers.delete(repliedID)
+                            return;
+                        }
+
+                        handler.sudahDijawab = true
+                        global.KiyotakaHandlers.delete(repliedID)
+                        if (handler.timeoutId) clearTimeout(handler.timeoutId)
+                        const sudah = await handler.fn({
+                            api, event,
+                            text: teksReply,
+                            args: teksReply.split(/ +/),
+                            repliedText: event.repliedText,
+                            repliedSender: event.repliedSender,
+                            repliedMedia: event.repliedMedia,
+                            getData, setUser
+                        })
+                        if (sudah !== false) return
+                    }
+                }
+            }
+        }
+
+const bodyLog = body.replace(/\s+/g, " ").trim();
+const cipa = bodyLog.length > 40 ? bodyLog.slice(0, 40) + "..." : bodyLog;
+        if (!body.startsWith(awalan)) return console.log(logo.chat + `${event.senderID}: ${cipa}`);
 const parts = body.slice(awalan.length).trim().split(/ +/);
 const cmd = parts.shift().toLowerCase();
 const args = parts;
@@ -383,10 +427,23 @@ const args = parts;
                     if (hady?.nama) listCmd.push(hady.nama);
                     if (!hady || hady.nama !== cmd || typeof Ayanokoji !== "function") continue;
                     ditemukan = true;
+                   if (kuldown(event.senderID, hady.nama, hady.kuldown) !== "hadi") {
+    if (!global.kuldownNotif) global.kuldownNotif = new Map()
+    const key = `${event.senderID}_${hady.nama}`
+    const sekarang = Date.now()
+    const terakhir = global.kuldownNotif.get(key) || 0
+    const durasi = (hady.kuldown || 5) * 1000
+    if (sekarang - terakhir < durasi) {
+        return
+    }
+    global.kuldownNotif.set(key, sekarang)
+    setTimeout(() => {
+        const cek = global.kuldownNotif.get(key)
+        if (cek === sekarang) global.kuldownNotif.delete(key)
+    }, durasi)
+    return api.sendMessage("Sabar dong :v", event.threadID, event.messageID)
+}
                     console.log(logo.info + `Menjalankan perintah ${hady.nama}.`);
-                    if (kuldown(event.senderID, hady.nama, hady.kuldown) !== "hadi") {
-                        return api.sendMessage("Sabar dong :v", event.threadID, event.messageID);
-                    }
                     if (!hady.peran || hady.peran == 0) {
                         return await Ayanokoji({ api, event, args, setUser, getData });
                     }
