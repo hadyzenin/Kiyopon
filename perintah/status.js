@@ -38,9 +38,9 @@ module.exports = {
   hady: {
     nama: "status",
     penulis: "Hady Zen",
-    kuldown: 30,
+    kuldown: 35,
     peran: 0,
-    tutor: "", 
+    tutor: "",
     kategori: "info"
   },
 
@@ -61,7 +61,7 @@ module.exports = {
     const ctx = canvas.getContext("2d");
     const background = await Canvas.loadImage(bg);
     drawCover(ctx, background, 0, 0, 900, 450);
-    ctx.fillStyle = "rgba(0,0,0,.5)";
+    ctx.fillStyle = "rgba(0,0,0,.25)";
     ctx.fillRect(0, 0, 900, 450);
     roundRect(ctx, 25, 25, 850, 400, 24, "rgba(18,18,28,.75)");
     ctx.strokeStyle = "rgba(255,255,255,.07)";
@@ -117,38 +117,39 @@ module.exports = {
     } catch (e) {}
     const panelX = 25, panelW = 850, boxY = 305, boxH = 95, gap = 20;
     const boxW = (panelW - gap * 3) / 2;
-    const box = (x, label, value, color) => {
+    const box = (x, label, value) => {
       ctx.save();
       roundRect(ctx, x, boxY, boxW, boxH, 16, "rgba(255,255,255,.07)");
-      ctx.shadowColor = color;
+      ctx.shadowColor = warna;
       ctx.shadowBlur = 14;
-      ctx.strokeStyle = color + "55";
+      ctx.strokeStyle = warna + "55";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.roundRect(x, boxY, boxW, boxH, 16);
       ctx.stroke();
       ctx.shadowBlur = 0;
-      roundRect(ctx, x, boxY, boxW, 3, 3, color);
+      roundRect(ctx, x, boxY, boxW, 3, 3, warna);
       ctx.fillStyle = "rgba(255,255,255,.55)";
       ctx.font = "600 13px Sans";
       ctx.fillText(label.toUpperCase(), x + 20, boxY + 28);
-      ctx.fillStyle = color;
+      ctx.fillStyle = "#ffffff";
       ctx.font = "bold 28px Sans";
       ctx.fillText(value, x + 20, boxY + 64);
-      ctx.fillStyle = color + "22";
+      ctx.fillStyle = warna + "22";
       ctx.beginPath();
       ctx.arc(x + boxW - 30, boxY + 32, 18, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = color;
+      ctx.fillStyle = warna;
       ctx.font = "bold 12px Sans";
       ctx.textAlign = "center";
       ctx.fillText(label[0], x + boxW - 30, boxY + 36);
       ctx.textAlign = "start";
       ctx.restore();
     };
-    box(panelX + gap, "yen", `${yen} ¥`, warna);
-    box(panelX + gap + boxW + gap, "chat", `${chat}`, warna);
+    box(panelX + gap, "yen", `${yen} ¥`);
+    box(panelX + gap + boxW + gap, "chat", `${chat}`);
     const buffer = canvas.toBuffer("image/png");
     return api.sendImage(buffer, threadID, messageID);
+    canvas.destroy();
   }
 };
