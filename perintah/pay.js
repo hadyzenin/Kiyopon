@@ -5,7 +5,7 @@ module.exports = {
     kuldown: 20,
     peran: 0,
     tutor: "<id> <jumlah>",
-    kategori: "alat"
+    kategori: "game"
   }, 
   
   Ayanokoji: async function ({ api, event, getData, setUser, args }) {
