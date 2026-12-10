@@ -2,7 +2,7 @@ module.exports = {
   hady: {
     nama: "slot",
     penulis: "Hady Zen",
-    kuldown: 20,
+    kuldown: 25,
     peran: 0,
     tutor: "<taruhan>",
     kategori: "game"
@@ -27,7 +27,7 @@ module.exports = {
 
     const colors = ["❤️", "💛", "💚", "💙", "💜"];
     let slot = [];
-    const isJackpotRoll = Math.random() < 0.05;
+    const isJackpotRoll = Math.random() < 0.01;
 
     if (isJackpotRoll) {
       const winColor = colors[Math.floor(Math.random() * colors.length)];
@@ -48,7 +48,7 @@ module.exports = {
 
     if (a === b && b === c) {
       status = "JACKPOT!!!";
-      winAmount = bet * 3;
+      winAmount = bet * 4;
       resultText = "JACKPOT 3 warna sama!";
     } else if (a === b || b === c || a === c) {
       status = "MENANG";
