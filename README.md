@@ -15,7 +15,7 @@ Github: https://github.com/hadyzenin
 
 ## INFO
 
-Versi nodejs harus v20 <br>
+Versi nodejs harus v22 <br>
 Login hanya bisa menggunakan kode pairing <br>
 Masukkan nomor dengan format 628XX bukan 08XX atau +628XX <br><br>
 Mentahan perintah 
