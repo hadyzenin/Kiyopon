@@ -24,7 +24,8 @@
     "os": "^0.1.2",
     "sharp": "^0.35.5",
     "util": "^0.12.5",
-    "wa-sticker-formatter": "^5.0.0"
+    "wa-sticker-formatter": "^5.0.0",
+    "wikijs": "^6.4.1"
   },
   "scripts": {
     "start": "node index.js",
