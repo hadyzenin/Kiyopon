@@ -132,7 +132,6 @@ module.exports = {
                 await api.sendMessage({ attachment: stickerBuffer, type: "sticker" }, threadID, messageID);
             }
         } catch (e) {
-            console.log("TSTIKER ERROR:", e);
             await api.sendSticker(buffer, threadID, messageID, false);
         }
 
