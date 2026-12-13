@@ -34,6 +34,23 @@ function drawAvatar(ctx, img, x, y, size) {
   ctx.restore();
 }
 
+async function loadSafe(url) {
+  try {
+    if (!url) return null;
+    if (Buffer.isBuffer(url)) return await Canvas.loadImage(url);
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+      }
+    });
+    if (!res.ok) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    return await Canvas.loadImage(buf);
+  } catch {
+    return null;
+  }
+}
+
 module.exports = {
   hady: {
     nama: "status",
@@ -52,28 +69,60 @@ module.exports = {
     const exp = data.exp || 0;
     const yen = data.yen || 0;
     const chat = data.chat || 0;
-    const pp = data.pp || "https://i.ibb.co/jZDZs118/hady.jpg";
-    const bg = data.bg || "https://i.ibb.co/ccMWzGjT/background.jpg";
+    const pp = data.pp || "https://pomf2.lain.la/f/jy2dcjxj.png";
+    const bg = data.bg || "https://pomf2.lain.la/f/8afcmpxt.png";
     const title = data.title || "NEWBIE";
     const flag = (data.flag || "id").toLowerCase();
     const warna = `${global.Ayanokoji.warna || "#4682B4"}`;
     const canvas = Canvas.createCanvas(900, 450);
     const ctx = canvas.getContext("2d");
-    const background = await Canvas.loadImage(bg);
-    drawCover(ctx, background, 0, 0, 900, 450);
+
+    const [background, avatar, bendera] = await Promise.all([
+      loadSafe(bg),
+      loadSafe(pp),
+      loadSafe(`https://flagcdn.com/w80/${flag}.png`)
+    ]);
+
+    if (background) {
+      drawCover(ctx, background, 0, 0, 900, 450);
+    } else {
+      const gradBg = ctx.createLinearGradient(0, 0, 900, 450);
+      gradBg.addColorStop(0, "#1a1a2e");
+      gradBg.addColorStop(0.5, "#16213e");
+      gradBg.addColorStop(1, "#0f3460");
+      ctx.fillStyle = gradBg;
+      ctx.fillRect(0, 0, 900, 450);
+    }
+
     ctx.fillStyle = "rgba(0,0,0,.25)";
     ctx.fillRect(0, 0, 900, 450);
     roundRect(ctx, 25, 25, 850, 400, 24, "rgba(18,18,28,.75)");
     ctx.strokeStyle = "rgba(255,255,255,.07)";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(25, 25, 850, 400);
-    const avatar = await Canvas.loadImage(pp);
+
     const avatarSize = 160, avatarX = 45, avatarY = 55;
     ctx.beginPath();
     ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2 + 2, 0, Math.PI * 2);
     ctx.fillStyle = warna;
     ctx.fill();
-    drawAvatar(ctx, avatar, avatarX, avatarY, avatarSize);
+
+    if (avatar) {
+      drawAvatar(ctx, avatar, avatarX, avatarY, avatarSize);
+    } else {
+      ctx.beginPath();
+      ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+      ctx.fillStyle = warna;
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 80px Sans";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(nama.charAt(0).toUpperCase(), avatarX + avatarSize / 2, avatarY + avatarSize / 2 + 5);
+      ctx.textAlign = "start";
+      ctx.textBaseline = "alphabetic";
+    }
+
     const badgeW = 140, badgeH = 34, badgeX = avatarX + (avatarSize - badgeW) / 2, badgeY = avatarY + avatarSize + 14;
     roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 18, "rgba(123,97,255,.18)");
     ctx.strokeStyle = warna;
@@ -105,8 +154,8 @@ module.exports = {
     grad.addColorStop(0, warna);
     grad.addColorStop(1, "#4cc9f0");
     roundRect(ctx, barX, barY, barW * persen, barH, 9, grad);
-    try {
-      const bendera = await Canvas.loadImage(`https://flagcdn.com/w80/${flag}.png`);
+
+    if (bendera) {
       const flagW = 44, flagH = 30, flagX = canvas.width - flagW - 54, flagY = 54;
       ctx.save();
       ctx.beginPath();
@@ -114,7 +163,8 @@ module.exports = {
       ctx.clip();
       ctx.drawImage(bendera, flagX, flagY, flagW, flagH);
       ctx.restore();
-    } catch (e) {}
+    }
+
     const panelX = 25, panelW = 850, boxY = 305, boxH = 95, gap = 20;
     const boxW = (panelW - gap * 3) / 2;
     const box = (x, label, value) => {
@@ -149,7 +199,6 @@ module.exports = {
     box(panelX + gap, "yen", `${yen} ¥`);
     box(panelX + gap + boxW + gap, "chat", `${chat}`);
     const buffer = canvas.toBuffer("image/png");
-    return api.sendImage(buffer, threadID, messageID);
-    canvas.destroy();
+    await api.sendImage(buffer, threadID, messageID);
   }
 };
