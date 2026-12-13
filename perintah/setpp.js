@@ -78,24 +78,47 @@ module.exports = {
       }
 
       const format = deteksiFormat(mentah) || { ext: "jpg", mime: "image/jpeg" };
-      const form = new FormData();
-      form.append("image", mentah, {
-        filename: `avatar.${format.ext}`,
-        contentType: format.mime
-      });
 
-      const { data: upload } = await axios.post(
-        "https://api.imgbb.com/1/upload",
-        form,
-        {
-          params: {
-            key: global.Ayanokoji.imgbbkey
-          },
-          headers: form.getHeaders()
+      let data
+      let lastErr
+
+      for (let i = 0; i < 3; i++) {
+        try {
+          const form = new FormData();
+          form.append("files[]", mentah, {
+            filename: `hady.png`,
+            contentType: format.mime
+          });
+
+          const res = await axios.post("https://pomf.lain.la/upload.php", form, {
+            headers: {
+              ...form.getHeaders(),
+              "User-Agent": "Mozilla/5.0"
+            },
+            maxContentLength: Infinity,
+            maxBodyLength: Infinity,
+            timeout: 60000
+          });
+
+          data = res.data
+          break
+        } catch (err) {
+          lastErr = err
+          console.log(`[pomf] percobaan ${i + 1} gagal:`, err.message)
+          await new Promise(r => setTimeout(r, 2000))
         }
-      );
+      }
 
-      setUser(event.senderID, "pp", upload.data.url);
+      const url = data?.files?.[0]?.url
+      if (!url) {
+        return api.sendMessage(
+          "Gagal upload foto: " + (lastErr?.message || JSON.stringify(data).slice(0, 300)),
+          event.threadID,
+          event.messageID
+        );
+      }
+
+      setUser(event.senderID, "pp", url);
       setUser(event.senderID, "yen", yen - 2);
 
       return api.sendMessage(
