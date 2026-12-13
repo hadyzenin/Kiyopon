@@ -1,6 +1,6 @@
 module.exports = {
   hady: {
-    nama: "lb",
+    nama: "top",
     penulis: "Hady Zen",
     kuldown: 30,
     peran: 0,
