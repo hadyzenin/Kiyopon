@@ -46,7 +46,6 @@ module.exports = {
             setUser(event.senderID, 'yen', (userData.yen || 0) - 2);
 
         } catch (e) {
-            console.log("STIKER ERROR:", e);
             await api.sendSticker(media.buffer, threadID, messageID, isVideo);
             setUser(event.senderID, 'yen', (userData.yen || 0) - 2);
         }
