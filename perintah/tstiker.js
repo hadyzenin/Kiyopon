@@ -1,4 +1,5 @@
 const Canvas = require("canvas");
+const { Sticker } = require("wa-sticker-formatter");
 
 module.exports = {
     hady: {
@@ -7,7 +8,7 @@ module.exports = {
         peran: 0,
         penulis: "Hady Zen",
         tutor: "<teks>",
-        kategori: "alat",
+        kategori: "fun",
         harga: 2
     },
     Ayanokoji: async function ({ api, event, args, getData, setUser }) {
@@ -115,7 +116,26 @@ module.exports = {
         });
 
         const buffer = canvas.toBuffer("image/png");
-        await api.sendSticker(buffer, threadID, messageID, false);
+
+        try {
+            const sticker = new Sticker(buffer, {
+                pack: "tstiker",
+                author: "Kiyopon",
+                type: "full",
+                quality: 100
+            });
+            const stickerBuffer = await sticker.toBuffer();
+
+            try {
+                await api.sendMessage({ sticker: stickerBuffer }, threadID, messageID);
+            } catch {
+                await api.sendMessage({ attachment: stickerBuffer, type: "sticker" }, threadID, messageID);
+            }
+        } catch (e) {
+            console.log("TSTIKER ERROR:", e);
+            await api.sendSticker(buffer, threadID, messageID, false);
+        }
+
         setUser(event.senderID, 'yen', (userData.yen || 0) - 2);
     }
 };
