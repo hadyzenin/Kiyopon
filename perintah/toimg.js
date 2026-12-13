@@ -5,7 +5,7 @@ module.exports = {
         peran: 0,
         penulis: "Hady Zen",
         tutor: "<balas ke stiker>",
-        kategori: "media",
+        kategori: "alat",
         harga: 2
     },
 
