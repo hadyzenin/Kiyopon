@@ -2,11 +2,11 @@
   "name": "Kiyopon",
   "author": "Hady Zen",
   "description": "Chatbot WhatsApp by hady",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "main": "index.js",
   "requires": true,
   "engines": {
-    "node": "20.x"
+    "node": "22.x"
   },
   "dependencies": {
     "@whiskeysockets/baileys": "^7.0.0-rc14",
