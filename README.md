@@ -26,7 +26,7 @@ module.exports = {
     penulis: "Hady Zen",
     kuldown: 10,
     peran: 0,
-    tutor: ".contoh <kosong/reply/cari/jumlah>",
+    tutor: "<kosong/reply/cari/jumlah>",
     kategori: "info",
     harga: 0
   },
