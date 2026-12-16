@@ -1,4 +1,11 @@
 const Canvas = require("canvas");
+const path = require("node:path");
+const fs = require("node:fs");
+
+const BASE_DIR = path.join(process.cwd(), "hady-zen");
+const ASSETS_DIR = path.join(BASE_DIR, "assets");
+const CACHE_DIR = path.join(ASSETS_DIR, "cache");
+fs.mkdirSync(CACHE_DIR, { recursive: true });
 
 function roundRect(ctx, x, y, w, h, r, color) {
   ctx.beginPath();
@@ -69,13 +76,18 @@ module.exports = {
     const exp = data.exp || 0;
     const yen = data.yen || 0;
     const chat = data.chat || 0;
-    const pp = data.pp || "https://pomf2.lain.la/f/jy2dcjxj.png";
-    const bg = data.bg || "https://pomf2.lain.la/f/8afcmpxt.png";
+    const pp = data.pp || "https://pomf2.lain.la/f/3lkn210y.jpg";
+    const bg = data.bg || "https://pomf2.lain.la/f/dd0ge6du.jpg";
     const title = data.title || "NEWBIE";
     const flag = (data.flag || "id").toLowerCase();
     const warna = `${global.Ayanokoji.warna || "#4682B4"}`;
-    const canvas = Canvas.createCanvas(900, 450);
+
+    const SCALE = 3;
+    const canvas = Canvas.createCanvas(900 * SCALE, 450 * SCALE);
     const ctx = canvas.getContext("2d");
+    ctx.scale(SCALE, SCALE);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
     const [background, avatar, bendera] = await Promise.all([
       loadSafe(bg),
@@ -156,7 +168,7 @@ module.exports = {
     roundRect(ctx, barX, barY, barW * persen, barH, 9, grad);
 
     if (bendera) {
-      const flagW = 44, flagH = 30, flagX = canvas.width - flagW - 54, flagY = 54;
+      const flagW = 44, flagH = 30, flagX = canvas.width / SCALE - flagW - 54, flagY = 54;
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(flagX, flagY, flagW, flagH, 7);
@@ -199,6 +211,14 @@ module.exports = {
     box(panelX + gap, "yen", `${yen} ¥`);
     box(panelX + gap + boxW + gap, "chat", `${chat}`);
     const buffer = canvas.toBuffer("image/png");
-    await api.sendImage(buffer, threadID, messageID);
+
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    const tmpPath = path.join(CACHE_DIR, `status_${event.senderID}_${Date.now()}.png`);
+    fs.writeFileSync(tmpPath, buffer);
+    try {
+      await api.sendMessage({ image: { url: tmpPath } }, threadID, messageID);
+    } finally {
+      setTimeout(() => { try { fs.unlinkSync(tmpPath); } catch {} }, 10000);
+    }
   }
 };
