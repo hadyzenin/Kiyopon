@@ -52,7 +52,7 @@ module.exports = {
   hady: {
     nama: "skata",
     penulis: "Hady Zen",
-    kuldown: 25,
+    kuldown: 15,
     peran: 0,
     tutor: "<reply>",
     kategori: "game"
