@@ -38,11 +38,13 @@ async function loadKARTU() {
     return KARTU;
   }
 }
+
 function tierColor(bint) {
   if (bint >= 3) return "#FF3B30";
   if (bint === 2) return "#FFC93C";
   return "#2AA5E0";
 }
+
 function weightedRandom(arr) {
   let totalWeight = 0;
   for (const item of arr) totalWeight += item.dropRate;
@@ -57,6 +59,7 @@ function weightedRandom(arr) {
 
 const httpAgent = new http.Agent({ keepAlive: false });
 const httpsAgent = new https.Agent({ keepAlive: false });
+
 async function fetchCardBuffer(url) {
   let lastErr = null;
   for (let attempt = 1; attempt <= 3; attempt++) {
@@ -86,6 +89,7 @@ async function fetchCardBuffer(url) {
 
 const LOGO_URL = "https://pomf2.lain.la/f/9vbolila.png";
 let logoCache = null;
+
 async function getLogoImage() {
   if (logoCache) return logoCache;
   try {
@@ -114,7 +118,7 @@ module.exports = {
   hady: {
     nama: "ba",
     penulis: "Hady Zen",
-    kuldown: 10,
+    kuldown: 5,
     peran: 0,
     tutor: "<pull/bulk/inv/sell/wipe/lock/unlock/show>",
     kategori: "GAME",
@@ -164,14 +168,13 @@ Perintah:
 ,ba lock <id>, <id> - Kunci kartu agar tidak ke jual
 ,ba unlock <id>, <id> - Buka kunci kartu biar bisa jual`;
 
-    async function makeCardCanvas(cardData, ownerName, mode, quality) {
+    async function makeCardCanvas(cardData, ownerName, mode) {
       const [cardBuf, profilBuf] = await Promise.all([
         fetchCardBuffer(cardData.card),
         fetchCardBuffer(cardData.profil || cardData.card)
       ]);
       const img = await loadImage(cardBuf);
       const profilImg = await loadImage(profilBuf);
-
       const TARGET_W = 1440;
       const ratio = TARGET_W / img.width;
       const W = TARGET_W;
@@ -180,36 +183,26 @@ Perintah:
       const TIER = isTier ? tierColor(cardData.bint) : "#00C8FF";
       const STAR_COLOR = isTier ? tierColor(cardData.bint) : "#FFC93C";
       const ID_COLOR = isTier ? tierColor(cardData.bint) : "#7ED6FF";
-      const isLow = quality === "low";
-
-      const SCALE = isLow ? 1 : 2;
-      const canvas = createCanvas(W * SCALE, H * SCALE);
+      const canvas = createCanvas(W, H);
       const ctx = canvas.getContext("2d");
-      ctx.scale(SCALE, SCALE);
-      ctx.imageSmoothingEnabled = !isLow;
-      ctx.imageSmoothingQuality = isLow ? "low" : "high";
+      ctx.imageSmoothingEnabled = false;
       ctx.drawImage(img, 0, 0, W, H);
-
       if (isTier) {
         ctx.strokeStyle = TIER;
         ctx.lineWidth = 10;
         ctx.strokeRect(0, 0, W, H);
       }
-
       const logo = await getLogoImage();
       if (logo) {
         const logoW = W * 0.32;
         const logoH = logoW * (logo.height / logo.width);
         ctx.drawImage(logo, W * 0.03, H * 0.025, logoW, logoH);
       }
-
       const FONT = `"Nunito", "Arial Rounded MT Bold", "Baloo 2", "Quicksand", "Trebuchet MS", sans-serif`;
       const FONT_NAMA = `"Fredoka", "Baloo 2", "Nunito", "Arial Rounded MT Bold", "Quicksand", sans-serif`;
       ctx.textBaseline = "middle";
-
       let owner = ownerName || "Kiyopon";
       if (owner.length > 18) owner = owner.slice(0, 17) + "…";
-
       const stripH = H * 0.048;
       const stripY = H - stripH;
       const stripGrad = ctx.createLinearGradient(0, stripY, W, stripY);
@@ -219,7 +212,6 @@ Perintah:
       ctx.fillRect(0, stripY, W, stripH);
       ctx.fillStyle = isTier ? TIER : "#2AA5E0";
       ctx.fillRect(0, stripY, W, H * 0.004);
-
       ctx.fillStyle = "#1B3A5A";
       ctx.font = `900 ${Math.round(H * 0.018)}px ${FONT}`;
       ctx.textAlign = "left";
@@ -227,12 +219,10 @@ Perintah:
       ctx.textAlign = "right";
       ctx.fillText(`HARGA ${cardData.harga} YEN`, W - (W * 0.03), stripY + stripH / 2);
       ctx.textAlign = "left";
-
       const boxW = W * 0.58;
       const boxH = H * 0.125;
       const boxX = W - boxW - (W * 0.03);
       const boxY = stripY - boxH - (H * 0.02);
-
       const boxGrad = ctx.createLinearGradient(boxX, boxY, boxX + boxW, boxY);
       boxGrad.addColorStop(0, "rgba(15, 30, 55, 0.82)");
       boxGrad.addColorStop(1, "rgba(15, 30, 55, 0.95)");
@@ -249,7 +239,6 @@ Perintah:
       }
       ctx.fillStyle = isTier ? TIER : "#00C8FF";
       ctx.fillRect(boxX, boxY + boxH - (H * 0.004), boxW, H * 0.004);
-
       const thumb = boxH * 0.82;
       const thumbX = boxX + boxW - thumb - (boxH * 0.09);
       const thumbY = boxY + (boxH - thumb) / 2;
@@ -265,10 +254,8 @@ Perintah:
       ctx.beginPath();
       ctx.roundRect(thumbX, thumbY, thumb, thumb, H * 0.008);
       ctx.stroke();
-
       const textX = boxX + (W * 0.035);
       const textMaxW = thumbX - textX - (W * 0.02);
-
       ctx.fillStyle = "#ffffff";
       ctx.font = `900 ${Math.round(H * 0.038)}px ${FONT_NAMA}`;
       ctx.textAlign = "left";
@@ -284,20 +271,16 @@ Perintah:
       ctx.shadowColor = "transparent";
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
-
       ctx.fillStyle = ID_COLOR;
       ctx.font = `800 ${Math.round(H * 0.020)}px ${FONT}`;
       ctx.fillText(`ID ${cardData.id}`, textX, boxY + boxH * 0.60);
-
       const starSize = H * 0.026;
       for (let i = 0; i < cardData.bint; i++) {
         ctx.font = `${Math.round(starSize)}px sans-serif`;
         ctx.fillStyle = STAR_COLOR;
         ctx.fillText("★", textX + (i * starSize * 1.15), boxY + boxH * 0.83);
       }
-
-      if (isLow) return { buffer: canvas.toBuffer("image/jpeg", { quality: 0.6 }), ext: "jpg" };
-      return { buffer: canvas.toBuffer("image/png"), ext: "png" };
+      return { buffer: canvas.toBuffer("image/jpeg", { quality: 0.6 }), ext: "jpg" };
     }
 
     async function makeInvCanvas(cards, ownerName, page, totalPages) {
@@ -309,7 +292,6 @@ Perintah:
       const CELL_W = (W - PAD_X * 2 - GAP * (COLS - 1)) / COLS;
       const CELL_H = 300;
       const H = HEADER_H + (CELL_H + GAP) * ROWS + 28;
-
       const map = new Map();
       for (const c of cards) {
         if (!map.has(c.id)) map.set(c.id, { ...c, _count: 1, _locked: c.locked ? 1 : 0 });
@@ -318,23 +300,16 @@ Perintah:
       const grouped = [...map.values()];
       const sorted = grouped.sort((a, b) => (b.bint || 0) - (a.bint || 0) || String(a.id).localeCompare(String(b.id)));
       const pageCards = sorted.slice((page - 1) * 10, page * 10);
-
-      const SCALE = 2;
-      const canvas = createCanvas(W * SCALE, H * SCALE);
+      const canvas = createCanvas(W, H);
       const ctx = canvas.getContext("2d");
-      ctx.scale(SCALE, SCALE);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-
+      ctx.imageSmoothingEnabled = false;
       const bg = ctx.createLinearGradient(0, 0, 0, H);
       bg.addColorStop(0, "#0F1E37");
       bg.addColorStop(1, "#16294A");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
-
       const FONT = `"Nunito", "Arial Rounded MT Bold", "Baloo 2", "Quicksand", "Trebuchet MS", sans-serif`;
       ctx.textBaseline = "middle";
-
       const logo = await getLogoImage();
       if (logo) {
         const logoH = 85;
@@ -346,7 +321,6 @@ Perintah:
         ctx.textAlign = "left";
         ctx.fillText("BLUE ARCHIVE", PAD_X, 58);
       }
-
       ctx.fillStyle = "#FFFFFF";
       ctx.font = `900 28px ${FONT}`;
       ctx.textAlign = "right";
@@ -355,51 +329,39 @@ Perintah:
       ctx.font = `900 26px ${FONT}`;
       ctx.fillText(`PEMILIK ${String(ownerName || "User").toUpperCase()}`, W - PAD_X, 104);
       ctx.textAlign = "left";
-
       ctx.fillStyle = "#2AA5E0";
       ctx.fillRect(PAD_X, 140, W - PAD_X * 2, 3);
-
       if (!pageCards.length) {
-        ctx.save();
-        ctx.globalAlpha = 0.55;
-        try { ctx.filter = "blur(1.5px)"; } catch {}
         ctx.fillStyle = "#A0B4D2";
         ctx.font = `italic 700 34px "Fredoka", "Baloo 2", "Nunito", sans-serif`;
         ctx.textAlign = "center";
         ctx.fillText("Belum ada kartu", W / 2, HEADER_H + 280);
-        ctx.restore();
         ctx.textAlign = "left";
-        return canvas.toBuffer("image/png");
+        return canvas.toBuffer("image/jpeg", { quality: 0.6 });
       }
-
       const imgs = await Promise.all(pageCards.map(async (c) => {
         try { return await loadImage(await fetchCardBuffer(c.profil || c.card)); }
         catch { return null; }
       }));
-
       pageCards.forEach((card, i) => {
         const col = i % COLS;
         const row = Math.floor(i / COLS);
         const x = PAD_X + col * (CELL_W + GAP);
         const y = HEADER_H + row * (CELL_H + GAP);
         const color = tierColor(card.bint);
-
         ctx.fillStyle = "#1E3358";
         ctx.beginPath();
         ctx.roundRect(x, y, CELL_W, CELL_H, 16);
         ctx.fill();
-
         ctx.strokeStyle = color;
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.roundRect(x, y, CELL_W, CELL_H, 16);
         ctx.stroke();
-
         ctx.fillStyle = color;
         ctx.beginPath();
         ctx.roundRect(x, y, CELL_W, 8, [16, 16, 0, 0]);
         ctx.fill();
-
         const thumbW = CELL_W - 28;
         const thumbH = 168;
         const thumbX = x + 14;
@@ -414,7 +376,6 @@ Perintah:
           ctx.drawImage(pImg, thumbX - ((pImg.width * ps - thumbW) / 2), thumbY - ((pImg.height * ps - thumbH) / 2), pImg.width * ps, pImg.height * ps);
           ctx.restore();
         }
-
         if (card._locked > 0) {
           const cx = thumbX + 22, cy = thumbY + 22, r = 18;
           ctx.fillStyle = "#E84118";
@@ -436,7 +397,6 @@ Perintah:
           ctx.roundRect(cx - 6, cy - 1, 12, 10, 2);
           ctx.fill();
         }
-
         if (card._count > 1) {
           const badge = `${card._count}×`;
           ctx.font = `900 22px ${FONT}`;
@@ -453,7 +413,6 @@ Perintah:
           ctx.fillText(badge, bx + bw / 2, by + bh / 2 + 1);
           ctx.textAlign = "left";
         }
-
         ctx.fillStyle = "#FFFFFF";
         ctx.font = `900 28px ${FONT}`;
         ctx.textAlign = "left";
@@ -464,28 +423,24 @@ Perintah:
           ctx.font = `900 ${namaSize}px ${FONT}`;
         }
         ctx.fillText(nama, thumbX, y + 214);
-
         ctx.fillStyle = "#8AA3C0";
         ctx.font = `800 20px ${FONT}`;
         ctx.fillText(`ID ${card.id}`, thumbX, y + 242);
-
         ctx.fillStyle = color;
         ctx.font = `24px sans-serif`;
         let stars = "";
         for (let s = 0; s < (card.bint || 0); s++) stars += "★";
         ctx.fillText(stars, thumbX, y + 268);
-
         ctx.fillStyle = "#FFFFFF";
         ctx.font = `800 20px ${FONT}`;
         ctx.textAlign = "right";
         ctx.fillText(`${card.harga} YEN`, x + CELL_W - 14, y + 268);
         ctx.textAlign = "left";
       });
-
-      return canvas.toBuffer("image/png");
+      return canvas.toBuffer("image/jpeg", { quality: 0.6 });
     }
 
-    async function sendImageBuffer(buf, caption = "", ext = "png") {
+    async function sendImageBuffer(buf, caption = "", ext = "jpg") {
       fs.mkdirSync(CACHE_DIR, { recursive: true });
       const tmpPath = path.join(CACHE_DIR, `ba_${userID}_${Date.now()}.${ext}`);
       fs.writeFileSync(tmpPath, buf);
@@ -497,8 +452,8 @@ Perintah:
       }
     }
 
-    async function sendCard(cardData, ownerName, caption = "", mode = "tier", quality = "high") {
-      const out = await makeCardCanvas(cardData, ownerName, mode, quality);
+    async function sendCard(cardData, ownerName, caption = "", mode = "tier") {
+      const out = await makeCardCanvas(cardData, ownerName, mode);
       return sendImageBuffer(out.buffer, caption, out.ext);
     }
 
@@ -506,23 +461,23 @@ Perintah:
       const yen = getYen();
       if (yen < CONFIG.hargaPull) return reply("Kamu butuh *15 yen* buat gacha.");
       setYen(yen - CONFIG.hargaPull);
+      setUser(userID, "gacha", getData(event.senderID).gacha + 1);
       const hasil = weightedRandom(KARTU);
       nblData[userID].push({ nama: hasil.nama, id: hasil.id, card: hasil.card, profil: hasil.profil, bint: hasil.bint, harga: hasil.harga, locked: false });
       save();
-      return sendCard(hasil, userName, "", "tier", "low");
+      return sendCard(hasil, userName, "", "tier");
     }
 
     if (cmd === "bulk") {
       let jumlah = parseInt(args[1], 10);
-      if (isNaN(jumlah) || jumlah < 1) jumlah = 5;
-      if (jumlah > 5) jumlah = 5;
-
+      if (isNaN(jumlah) || jumlah < 1) jumlah = 20;
+      if (jumlah > 20) jumlah = 20;
       const totalBiaya = CONFIG.hargaPull * jumlah;
       const yen = getYen();
       if (yen < totalBiaya) return reply(`Kamu butuh *${totalBiaya} yen* buat bulk *${jumlah} kartu*.`);
-
-      setYen(yen - totalBiaya);
-
+      const sisaYen = yen - totalBiaya;
+      setYen(sisaYen);
+      setUser(userID, "gacha", getData(event.senderID).gacha + jumlah);
       const hasilList = [];
       for (let i = 0; i < jumlah; i++) {
         const hasil = weightedRandom(KARTU);
@@ -530,14 +485,23 @@ Perintah:
         hasilList.push(hasil);
       }
       save();
-
       const listText = hasilList.map(h => {
         let stars = "";
         for (let s = 0; s < h.bint; s++) stars += "★";
         return `*${h.id}* ${h.nama} (${stars})`;
       }).join("\n");
-
-      return reply(`*BULK (${jumlah})*\n\n${listText}`);
+      const totalNilai = hasilList.reduce((sum, h) => sum + (Number(h.harga) || 0), 0);
+      const selisih = totalNilai - totalBiaya;
+      const statusText = selisih >= 0
+        ? `Utung: *+${selisih.toLocaleString('id-ID')} yen*`
+        : `Rugi: *${selisih.toLocaleString('id-ID')} yen*`;
+      return reply(
+        `*BULK (${jumlah})*\n\n` +
+        `${listText}\n\n` +
+        `Biaya: *${totalBiaya.toLocaleString('id-ID')} yen*\n` +
+        `${statusText}\n` +
+        `Yenmu: *${sisaYen.toLocaleString('id-ID')} yen*`
+      );
     }
 
     if (cmd === "inv") {
@@ -547,7 +511,7 @@ Perintah:
       let page = parseInt(args[1], 10) || 1;
       if (page < 1) page = 1;
       const buf = await makeInvCanvas(cards, userName, page, totalPages);
-      return sendImageBuffer(buf, "", "png");
+      return sendImageBuffer(buf, "", "jpg");
     }
 
     if (cmd === "show") {
@@ -555,14 +519,13 @@ Perintah:
       if (!cardID) return reply("Masukkan *id kartu* yang mau di pamerkan.");
       const cardData = nblData[userID].find(item => item.id === cardID);
       if (!cardData) return reply("Kamu gak punya kartu itu, *gacha* dulu sana.");
-      return sendCard(cardData, userName, "", "tier", "high");
+      return sendCard(cardData, userName, "", "tier");
     }
 
     if (cmd === "sell" || cmd === "sellc") {
       const raw = args.slice(1).join(" ");
       if (!raw.trim()) return reply("Masukkan id yang mau di jual, contoh ,*ba sell 01, 02*.");
       const ids = raw.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
-
       const soldItems = [], notFoundItems = [], lockedItems = [];
       let yen = getYen();
       for (const cardID of ids) {
@@ -594,10 +557,8 @@ Perintah:
       const raw = args.slice(1).join(" ");
       if (!raw.trim()) return reply("Masukkan *tier* kartu yg mau di jual *(1 - 3)*.");
       const tiers = raw.split(/[\s,]+/).map(s => parseInt(s, 10)).filter(n => !isNaN(n));
-
       const toSell = nblData[userID].filter(item => tiers.includes(item.bint) && !item.locked);
       if (!toSell.length) return reply(`Tidak ada kartu *B${tiers.join(", b")}* yang terjual *(terkunci/tidak ada)*.`);
-
       const totalYen = toSell.reduce((sum, i) => sum + i.harga, 0);
       const count = toSell.length;
       nblData[userID] = nblData[userID].filter(item => !(tiers.includes(item.bint) && !item.locked));
@@ -612,7 +573,6 @@ Perintah:
       const ids = raw.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
       const isLock = cmd === "lock";
       const done = [], fail = [];
-
       for (const cardID of ids) {
         const idx = nblData[userID].findIndex(item => item.id === cardID && Boolean(item.locked) !== isLock);
         if (idx !== -1) {
