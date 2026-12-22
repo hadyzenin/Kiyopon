@@ -62,7 +62,7 @@ module.exports = {
   hady: {
     nama: "status",
     penulis: "Hady Zen",
-    kuldown: 35,
+    kuldown: 40,
     peran: 0,
     tutor: "",
     kategori: "info"
@@ -72,10 +72,10 @@ module.exports = {
     const { threadID, messageID } = event;
     const data = getData(event.senderID) || {};
     const nama = data.nama || "Kiyopon";
-    const level = data.level || 1;
+    const level = data.level.toLocaleString('id-ID') || 1;
     const exp = data.exp || 0;
-    const yen = data.yen || 0;
-    const chat = data.chat || 0;
+    const yen = data.yen.toLocaleString('id-ID') || 0;
+    const chat = data.chat.toLocaleString('id-ID') || 0;
     const pp = data.pp || "https://pomf2.lain.la/f/3lkn210y.jpg";
     const bg = data.bg || "https://pomf2.lain.la/f/dd0ge6du.jpg";
     const title = data.title || "NEWBIE";
