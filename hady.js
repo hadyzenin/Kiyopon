@@ -22,47 +22,86 @@ if (!global.KiyotakaHandlers) global.KiyotakaHandlers = new Map();
 
 //DATA AYANOKOJI 
 let data = {};
-if (fs.existsSync(path.join('hady-zen', 'kiyopon.db'))) {
-    data = JSON.parse(fs.readFileSync(path.join('hady-zen', 'kiyopon.db'), 'utf-8'));
+const DB_PATH = path.join('hady-zen', 'kiyopon.db');
+if (fs.existsSync(DB_PATH)) {
+    data = JSON.parse(fs.readFileSync(DB_PATH, 'utf-8'));
+}
+const DEFAULT_USER = {
+    "nama": "Kiyopon",
+    "yen": 0,
+    "exp": 0,
+    "level": 1,
+    "chat": 0,
+    "pp": "",
+    "bg": "",
+    "title": "Dark Sistem",
+    "flag": "jp",
+    "daily": null,
+    "gacha": 0 
+};
+
+function migrateData() {
+    let berubah = false;
+    for (const id in data) {
+        for (const key in DEFAULT_USER) {
+            if (data[id][key] === undefined) {
+                data[id][key] = DEFAULT_USER[key];
+                berubah = true;
+                console.log(ayanokoji('database') + `${id} ditambah field baru: ${key} = ${DEFAULT_USER[key]}`);
+            }
+        }
+    }
+    if (berubah) simpan();
 }
 
 function addData(id) {
-    if (data[id]) {
-    } else {
-        data[id] = { "nama": "Kiyopon", "yen": 0, "exp": 0, "level": 1, "chat": 0, "pp": "", "bg": "", "title": "Dark Sistem", "flag": "id", "daily": null };
+    if (!data[id]) {
+        data[id] = { ...DEFAULT_USER };
         console.log(ayanokoji('database') + `${id} pengguna baru.`);
+        simpan();
+    } else {
+        let kurang = false;
+        for (const key in DEFAULT_USER) {
+            if (data[id][key] === undefined) {
+                data[id][key] = DEFAULT_USER[key];
+                kurang = true;
+            }
+        }
+        if (kurang) simpan();
     }
-    simpan();
-};
+}
 
 function setUser(id, item, value) {
-  if (!data[id]) return;
-  const stringItem = ["nama", "pp", "bg", "title", "flag", "daily"];
-  const numberItem = ["yen", "exp", "level", "chat"];
-  if (stringItem.includes(item)) {
-    data[id][item] = value;
-  } else if (numberItem.includes(item)) {
-    if (typeof value !== "number") {
-      return;
+    if (!data[id]) return;
+    const stringItem = ["nama", "pp", "bg", "title", "flag", "daily"];
+    const numberItem = ["yen", "exp", "level", "chat", "gacha"];
+    if (stringItem.includes(item)) {
+        data[id][item] = value;
+    } else if (numberItem.includes(item)) {
+        if (typeof value !== "number") return;
+        data[id][item] = value;
+    } else {
+        return;
     }
-    data[id][item] = value;
-  } else {
-    return;
-  }
-  simpan();
+    simpan();
 }
 
 function getData(id) {
-  return data[id] || data;
-};
+    if (id && data[id]) {
+        for (const key in DEFAULT_USER) {
+            if (data[id][key] === undefined) data[id][key] = DEFAULT_USER[key];
+        }
+    }
+    return data[id] || data;
+}
 
 function simpan() {
-    fs.writeFile(path.join('hady-zen', 'kiyopon.db'), JSON.stringify(data, null, 2), (err) => {
+    fs.writeFile(DB_PATH, JSON.stringify(data, null, 2), (err) => {
         if (err) {
             console.log(logo.error + "Terjadi kesalahan pada db: ", err);
         }
     });
-};
+}
 
 //LOG AYANOKOJI
 console.log(kiyopon);
@@ -73,6 +112,7 @@ fs.readdir('./perintah', (err, files) => {
  const shadow = files.map(file => path.parse(file).name);
  console.log(ayanokoji('perintah') + `${shadow}.`);
 });
+migrateData();
 
 let isReconnecting = false;
 let pairingDone = false;
