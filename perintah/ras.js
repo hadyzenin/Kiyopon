@@ -1,11 +1,11 @@
 module.exports = {
   hady: {
-    nama: "race",
+    nama: "ras",
     penulis: "Hady Zen",
-    kuldown: 5,
+    kuldown: 20,
     peran: 0,
     tutor: "",
-    kategori: "alat"
+    kategori: "info"
   },
 
   Ayanokoji: async function ({ api, event }) {
