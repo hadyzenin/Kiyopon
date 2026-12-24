@@ -40,7 +40,7 @@ const SCALE = 2;
 const CONFIG = {
   github: "https://github.com/hadyzenin",
   packageUrl: "https://raw.githubusercontent.com/hadyzenin/Kiyopon/refs/heads/main/package.json",
-  avatarUrl: "https://pomf2.lain.la/f/3lkn210y.jpg",
+  avatarUrl: "https://pomf2.lain.la/f/5yjcfq23.png",
 };
 
 function fitText(ctx, text, maxW) {
