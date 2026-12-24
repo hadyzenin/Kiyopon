@@ -57,13 +57,13 @@ module.exports = {
     }));
 
     const kategori = [
-      { key: "yen", title: "TOP 5 YEN", icon: "¥", satuan: "Yen", warna: "#ffb020" },
-      { key: "chat", title: "TOP 5 CHAT", icon: "✉", satuan: "chat", warna: "#4da3ff" },
-      { key: "level", title: "TOP 5 LEVEL", icon: "★", satuan: "", warna: "#b06bff" },
-      { key: "gacha", title: "TOP 5 GACHA", icon: "◆", satuan: "pull", warna: "#ff5c8a" },
-      { key: "cmd", title: "TOP 5 PERINTAH", icon: "⌘", satuan: "cmd", warna: "#2ee6a8" },
-      { key: "streak", title: "TOP 5 STREAK", icon: "ϟ", satuan: "hari", warna: "#ff7a00" },
-      { key: "rein", title: "TOP 5 REINKARNASI", icon: "↻", satuan: "x", warna: "#38d6e6" }
+      { key: "yen", title: "TOP YEN", icon: "¥", satuan: "Yen", warna: "#ffb020" },
+      { key: "chat", title: "TOP CHAT", icon: "✉", satuan: "chat", warna: "#4da3ff" },
+      { key: "level", title: "TOP LEVEL", icon: "★", satuan: "", warna: "#b06bff" },
+      { key: "gacha", title: "TOP GACHA", icon: "◆", satuan: "pull", warna: "#ff5c8a" },
+      { key: "cmd", title: "TOP PERINTAH", icon: "⌘", satuan: "cmd", warna: "#2ee6a8" },
+      { key: "streak", title: "TOP STREAK", icon: "ϟ", satuan: "hari", warna: "#ff7a00" },
+      { key: "rein", title: "TOP REINKARNASI", icon: "↻", satuan: "x", warna: "#38d6e6" }
     ];
 
     for (const kat of kategori) {
