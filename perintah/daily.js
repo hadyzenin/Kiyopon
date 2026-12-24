@@ -4,6 +4,14 @@ if (!global.KiyotakaHandlers) global.KiyotakaHandlers = new Map()
 
 const CONFIG = { durasiSesi: 60 * 1000 }
 
+function hitungStreak(data, hariIni) {
+  if (!data.daily) return 1
+  const selisih = moment.tz(hariIni, "YYYY-MM-DD", "Asia/Jakarta")
+    .diff(moment.tz(data.daily, "YYYY-MM-DD", "Asia/Jakarta"), "days")
+  if (selisih === 1) return (data.streak || 0) + 1
+  return 1
+}
+
 module.exports = {
   hady: {
     nama: "daily",
@@ -18,9 +26,11 @@ module.exports = {
     const data = getData(event.senderID) || {}
 
     if (data.daily === hady) {
-      api.sendMessage("Kamu sudah mengklaim hadiah harian.", event.threadID, event.messageID)
+      api.sendMessage(`Kamu sudah mengklaim hadiah harian, streak: *${data.streak || 1} hari*`, event.threadID, event.messageID)
       return
     }
+
+    const streakBaru = hitungStreak(data, hady)
 
     const teks =
       `🎁 *DAILY*\n\n` +
@@ -46,17 +56,21 @@ module.exports = {
           return true
         }
 
+        const streak = hitungStreak(dataNow, hady)
+
         if (jawaban === "yen") {
           setUser(event.senderID, "yen", (dataNow.yen || 0) + 20)
           setUser(event.senderID, "daily", hady)
-          api.sendMessage("Kamu berhasil mengklaim *20 yen*.", event.threadID, event.messageID)
+          setUser(event.senderID, "streak", streak)
+          api.sendMessage(`Kamu berhasil mengklaim *20 yen*, streak: *${streak} hari*`, event.threadID, event.messageID)
           return true
         }
 
         if (jawaban === "exp") {
           setUser(event.senderID, "exp", (dataNow.exp || 0) + 100)
           setUser(event.senderID, "daily", hady)
-          api.sendMessage("Kamu berhasil mengklaim *100 exp*.", event.threadID, event.messageID)
+          setUser(event.senderID, "streak", streak)
+          api.sendMessage(`Kamu berhasil mengklaim *100 exp*, streak: *${streak} hari*`, event.threadID, event.messageID)
           return true
         }
 
@@ -65,4 +79,4 @@ module.exports = {
       }
     })
   }
-      }
+}
