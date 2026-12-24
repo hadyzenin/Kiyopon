@@ -7,6 +7,7 @@ const { logo, ayanokoji } = require('./hady-zen/log');
 const fs = require('fs');
 const path = require('path');
 const { DyAI } = require('./hady-zen/kiyoponAI');
+const { stikerAI } = require('./hady-zen/stikerAI');
 const { version } = require('./package');
 const { awalan, nama, admin, warna, maintain, chatdm, imgbbkey, setting, nomorBot } = require('./dyzen');
 const sharp = require('sharp');
@@ -393,12 +394,18 @@ const isAdmin = admin.includes(senderNum)
         if (body.toLowerCase() == "prefix") return api.sendMessage(`Awalan ${nama} adalah: ${awalan}`, event.threadID, event.messageID);
         if (body.toLowerCase().startsWith(nama.toLowerCase())) {
             const ijo = body.slice(nama.length) || " hai";
-            DyAI(ijo, event.senderID).then(jawaban => {
-                return api.sendMessage(jawaban, event.threadID, event.messageID);
-            }).catch(e => {
-                console.log(e);
-                return api.sendMessage("Error: " + e, event.threadID, event.messageID);
-            });
+            DyAI(ijo, event.senderID).then(async jawaban => {
+  await api.sendMessage(jawaban, event.threadID, event.messageID);
+  const p = await stikerAI();
+  try {
+    await api.sendMessage({ sticker: { url: p } }, event.threadID);
+  } finally {
+    try { fs.unlinkSync(p); } catch {}
+  }
+  return;
+}).catch(e => {
+  return api.sendMessage("Error: " + e, event.threadID, event.messageID);
+});
         };
 
         // ONREPLY AYANOKOJI
