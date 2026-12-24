@@ -155,7 +155,7 @@ module.exports = {
     const INFO_TEXT = `*BLUE ARCHIVE*
 
 Harga pull: 15 yen
-Bulk (maks 5): 15 yen x jumlah
+Bulk (maks 10): 15 yen x jumlah
 Harga jual: *B1* 10 yen, *B2* 20 yen, *B3* 40 yen
 
 Perintah:
@@ -470,8 +470,8 @@ Perintah:
 
     if (cmd === "bulk") {
       let jumlah = parseInt(args[1], 10);
-      if (isNaN(jumlah) || jumlah < 1) jumlah = 20;
-      if (jumlah > 20) jumlah = 20;
+      if (isNaN(jumlah) || jumlah < 1) jumlah = 10;
+      if (jumlah > 10) jumlah = 10;
       const totalBiaya = CONFIG.hargaPull * jumlah;
       const yen = getYen();
       if (yen < totalBiaya) return reply(`Kamu butuh *${totalBiaya} yen* buat bulk *${jumlah} kartu*.`);
