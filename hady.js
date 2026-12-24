@@ -9,7 +9,7 @@ const path = require('path');
 const { DyAI } = require('./hady-zen/kiyoponAI');
 const { stikerAI } = require('./hady-zen/stikerAI');
 const { version } = require('./package');
-const { awalan, nama, admin, warna, maintain, chatdm, imgbbkey, setting, nomorBot } = require('./dyzen');
+const { awalan, nama, admin, maintain, chatdm, imgbbkey, setting, nomorBot } = require('./dyzen');
 const sharp = require('sharp');
 const ffmpeg = require('fluent-ffmpeg');
 const ffmpegPath = require('ffmpeg-static');
@@ -18,12 +18,18 @@ const { kuldown } = require('./hady-zen/kuldown');
 const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadContentFromMessage } = require("@whiskeysockets/baileys");
 
 const kiyopon = logo.ayanokoji;
-global.Ayanokoji = { awalan: awalan, nama: nama, warna: warna, admin: admin, logo: logo, imgbbkey: imgbbkey };
+global.Ayanokoji = { awalan: awalan, nama: nama, admin: admin, logo: logo, imgbbkey: imgbbkey };
 if (!global.KiyotakaHandlers) global.KiyotakaHandlers = new Map();
 
 //DATA AYANOKOJI 
 let data = {};
 const DB_PATH = path.join('hady-zen', 'kiyopon.db');
+const PAJAK_PATH = path.join('hady-zen', 'pajak.json');
+const PAJAK = {
+    persen: 0.20,
+    minimalYen: 10000,
+    interval: 7 * 24 * 60 * 60 * 1000
+};
 if (fs.existsSync(DB_PATH)) {
     data = JSON.parse(fs.readFileSync(DB_PATH, 'utf-8'));
 }
@@ -35,10 +41,18 @@ const DEFAULT_USER = {
     "chat": 0,
     "pp": "",
     "bg": "",
-    "title": "Dark Sistem",
+    "title": "",
     "flag": "jp",
     "daily": null,
-    "gacha": 0 
+    "gacha": 0,
+    "rein": 0,
+    "race": "Human",
+    "lovers": "",
+    "cmd": 0,
+    "streak": 0,
+    "skata": 0,
+    "mtkez": 0,
+    "mtkhard": 0
 };
 
 function migrateData() {
@@ -74,13 +88,13 @@ function addData(id) {
 
 function setUser(id, item, value) {
     if (!data[id]) return;
-    const stringItem = ["nama", "pp", "bg", "title", "flag", "daily"];
-    const numberItem = ["yen", "exp", "level", "chat", "gacha"];
+    const stringItem = ["nama", "pp", "bg", "title", "flag", "daily", "race", "lovers"];
+    const numberItem = ["yen", "exp", "level", "chat", "gacha", "rein", "cmd", "streak", "skata", "mtkez", "mtkhard"];
     if (stringItem.includes(item)) {
         data[id][item] = value;
     } else if (numberItem.includes(item)) {
-        if (typeof value !== "number") return;
-        data[id][item] = value;
+        if (typeof value !== "number" || !Number.isFinite(value)) return;
+        data[id][item] = Math.round(value);
     } else {
         return;
     }
@@ -104,6 +118,47 @@ function simpan() {
     });
 }
 
+function bacaPajak() {
+    try {
+        if (fs.existsSync(PAJAK_PATH)) {
+            return JSON.parse(fs.readFileSync(PAJAK_PATH, 'utf-8'));
+        }
+    } catch {}
+    return null;
+}
+
+function simpanPajak(terakhir) {
+    fs.writeFileSync(PAJAK_PATH, JSON.stringify({ terakhir }, null, 2));
+}
+
+function cekPajak() {
+    const sekarang = Date.now();
+    const info = bacaPajak();
+
+    if (!info || !info.terakhir) {
+        simpanPajak(sekarang);
+        console.log(ayanokoji('pajak') + `Pajak berikutnya: ${new Date(sekarang + PAJAK.interval).toLocaleString('id-ID')}`);
+        return;
+    }
+
+    if (sekarang - info.terakhir < PAJAK.interval) return;
+
+    let kena = 0;
+    let totalPajak = 0;
+    for (const id in data) {
+        const yen = Math.round(data[id].yen || 0);
+        if (yen < PAJAK.minimalYen) continue;
+        const pajak = Math.floor(yen * PAJAK.persen);
+        data[id].yen = yen - pajak;
+        kena++;
+        totalPajak += pajak;
+    }
+
+    simpan();
+    simpanPajak(sekarang);
+    console.log(ayanokoji('pajak') + `Pajak selesai, ${kena} user kena, total ${totalPajak.toLocaleString('id-ID')} yen.`);
+}
+
 //LOG AYANOKOJI
 console.log(kiyopon);
 console.log(logo.info + `Versi ${version}`);
@@ -114,6 +169,8 @@ fs.readdir('./perintah', (err, files) => {
  console.log(ayanokoji('perintah') + `${shadow}.`);
 });
 migrateData();
+cekPajak();
+setInterval(cekPajak, 60 * 60 * 1000);
 
 let isReconnecting = false;
 let pairingDone = false;
@@ -371,7 +428,7 @@ async function downloadMedia(msg) {
         data[event.senderID].chat++;
         if (data[event.senderID].chat % 4 === 0) {
             data[event.senderID].yen += 1;
-            data[event.senderID].exp += 2;
+            data[event.senderID].exp += 3;
         }
         if (data[event.senderID].exp >= 100) {
             data[event.senderID].exp -= 100;
@@ -488,6 +545,9 @@ const args = parts;
     return api.sendMessage("Sabar dong :v", event.threadID, event.messageID)
 }
                     console.log(logo.info + `Menjalankan perintah ${hady.nama}.`);
+                    addData(event.senderID);
+                    data[event.senderID].cmd += 1;
+                    simpan();
                     if (!hady.peran || hady.peran == 0) {
                         return await Ayanokoji({ api, event, args, setUser, getData });
                     }
