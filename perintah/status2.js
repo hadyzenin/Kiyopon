@@ -60,7 +60,7 @@ async function loadSafe(url) {
 
 module.exports = {
   hady: {
-    nama: "status",
+    nama: "status2",
     penulis: "Hady Zen",
     kuldown: 40,
     peran: 0,
