@@ -5,8 +5,7 @@ module.exports = {
     kuldown: 10,
     peran: 0,
     tutor: "<jumlah yen>",
-    kategori: "game",
-    harga: 0
+    kategori: "game"
   },
   Ayanokoji: async function ({ api, event, args, getData, setUser }) {
     const senderID = event.senderID;
@@ -18,11 +17,11 @@ module.exports = {
     }
 
     if (isNaN(yen) || yen <= 0) {
-      return api.sendMessage("*CONVERT YEN KE EXP*\n\nRate: *100 yen = 50 exp*\nContoh: *.convert 100*", event.threadID, event.messageID);
+      return api.sendMessage("*CONVERT YEN KE EXP*\n\nRate: *100 yen = 50 exp*\nContoh: *,convert 100*", event.threadID, event.messageID);
     }
 
     if (yen % 100 !== 0) {
-      return api.sendMessage("Jumlah yen harus kelipatan *100*.\nContoh: *.convert 100*, *.convert 500*", event.threadID, event.messageID);
+      return api.sendMessage("Jumlah yen harus kelipatan *100*, contoh *,convert 100*.", event.threadID, event.messageID);
     }
 
     if ((data.yen || 0) < yen) {
