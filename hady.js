@@ -26,7 +26,7 @@ let data = {};
 const DB_PATH = path.join('hady-zen', 'kiyopon.db');
 const PAJAK_PATH = path.join('hady-zen', 'pajak.json');
 const PAJAK = {
-    persen: 0.20,
+    persen: 0.30,
     minimalYen: 10000,
     interval: 7 * 24 * 60 * 60 * 1000
 };
