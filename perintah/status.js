@@ -296,11 +296,18 @@ module.exports = {
     if (avatar) drawAvatarCenter(ctx, avatar, X(POS.pp.cx), Y(POS.pp.cy), X(POS.pp.size), warna);
 
     neonText(ctx, nama, X(POS.dev.x) - F(0.014), Y(POS.nama.y), `900 ${F(0.042)}px Sans`, "#ffffff", "rgba(255,255,255,0.6)");
+    const raceLangka = ["Dragonkin", "Vampire", "Demon", "Angel"].includes(race);
     ctx.save();
     ctx.font = `bold ${F(0.016)}px Sans`;
     ctx.textBaseline = "alphabetic";
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    if (raceLangka) {
+      ctx.shadowColor = "rgba(255,30,60,0.9)";
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = "rgba(255,45,85,1)";
+    } else {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+    }
     ctx.fillText("|", X(POS.dev.x) - F(0.014), Y(POS.dev.y));
     ctx.fillText(race, X(POS.dev.x), Y(POS.dev.y));
     ctx.restore();
