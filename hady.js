@@ -431,8 +431,9 @@ async function downloadMedia(msg) {
             data[event.senderID].exp += 3;
         }
         if (data[event.senderID].exp >= 100) {
-            data[event.senderID].exp -= 100;
-            data[event.senderID].level += 1;
+            const naik = Math.floor(data[event.senderID].exp / 100);
+            data[event.senderID].exp %= 100;
+            data[event.senderID].level += naik;
             await api.sendMessage(`Selamat *${data[event.senderID].nama}*, Kamu telah naik ke level ${data[event.senderID].level}!`, event.threadID);
         }
         simpan();
