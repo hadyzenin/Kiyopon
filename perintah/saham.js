@@ -29,6 +29,8 @@ const COINS = {
 };
 const USDT_YEN = 16000;
 const MIN_BUY = 50;
+const MAX_BUY = 10000;
+const MAX_SALDO = 10000;
 const PAJAK_SELL = 0.10;
 
 async function fetchBinance(pathUrl, params) {
@@ -121,7 +123,7 @@ function savePf(data) {
 
 function cleanDust(hold, priceYen) {
   if (!hold) return;
-  if (hold.amount <= 0 || hold.amount * priceYen < 1) { hold.amount = 0; hold.avg = 0; }
+  if (hold.amount <= 0 || hold.amount * priceYen < 1) { hold.amount = 0; hold.avg = 0; hold.modal = 0; }
 }
 function cleanAllDust(pfUser, prices) {
   for (const k of Object.keys(COINS)) {
@@ -210,7 +212,7 @@ function makePfCanvas(prices, pf, yen) {
   const rows = holdings.map(k => {
     const h = pf[k];
     const nilai = Math.round(h.amount * prices[k].priceYen);
-    const modal = Math.round(h.amount * (h.avg || prices[k].priceYen));
+    const modal = h.modal !== undefined ? Math.round(h.modal) : Math.round(h.amount * (h.avg || prices[k].priceYen));
     const profit = nilai - modal;
     const profitPct = modal > 0 ? (profit / modal) * 100 : 0;
     return { key: k, coin: COINS[k], amount: h.amount, avg: h.avg || 0, nilai, modal, profit, profitPct };
@@ -235,7 +237,7 @@ function makePfCanvas(prices, pf, yen) {
   if (!rows.length) {
     ctx.fillStyle = "#8AA3C0"; ctx.font = `20px ${FONT_BODY}`; ctx.textAlign = "center";
     ctx.fillText("Belum punya saham.", W / 2, 250);
-    ctx.fillText("Beli dulu: ,saham buy btc 1000", W / 2, 290);
+    ctx.fillText("Beli dulu: .saham buy btc 1000", W / 2, 290);
     ctx.textAlign = "left";
     return c.toBuffer("image/png");
   }
@@ -320,17 +322,21 @@ function makeGraphCanvas(coinKey, closes, price) {
 }
 
 module.exports = {
-  hady: { nama: "saham", penulis: "Hady Zen", kuldown: 5, peran: 0, tutor: "<buy/sell/graph/pf>", kategori: "GAME" },
+  hady: { nama: "saham", penulis: "Hady Zen", kuldown: 5, peran: 0, tutor: "<info/price/list/buy/sell/graph/pf>", kategori: "GAME" },
   Ayanokoji: async function ({ api, event, args, getData, setUser }) {
     const userID = event.senderID;
     const cmd = (args[0] || "").toLowerCase();
     const reply = m => api.sendMessage(m, event.threadID, event.messageID);
     const getYen = () => Math.round(Number(getData(userID)?.yen || 0)) || 0;
 
-    const INFO = `*SAHAM CRYPTO*\n\nHarga real-time Binance\n1 USDT = 16.000 yen\nMinimal beli ${MIN_BUY} yen, pajak sell 10%\n\n,saham - Lihat harga\n,saham buy <btc/eth/sol> <yen>\n,saham sell <btc/eth/sol> <yen>\n,saham sell <btc/eth/sol> all\n,saham graph <btc/eth/sol>\n,saham pf - Portfolio (canvas)\n\nContoh:\n,saham buy btc 50\n,saham buy sol 1000\n,saham sell btc 500\n,saham sell sol all\n,saham graph sol`;
+    const INFO = `*SAHAM CRYPTO*\n\nHarga real-time Binance\n1 USDT = 16.000 yen\nMinimal beli ${MIN_BUY} yen, maksimal beli ${fmt(MAX_BUY)} yen, maksimal saldo buy ${fmt(MAX_SALDO)} yen, pajak sell 10%\n\n.saham info - Info saham\n.saham price - Lihat harga\n.saham buy <btc/eth/sol> <yen>\n.saham sell <btc/eth/sol> <yen>\n.saham sell <btc/eth/sol> all\n.saham graph <btc/eth/sol>\n.saham pf - Portfolio (canvas)\n\nContoh:\n.saham buy btc 50\n.saham buy sol 1000\n.saham sell btc 500\n.saham sell sol all\n.saham graph sol`;
 
     try {
-      if (!cmd || cmd === "list" || cmd === "harga" || cmd === "price") {
+      if (!cmd || cmd === "info") {
+        return reply(INFO);
+      }
+
+      if (cmd === "list" || cmd === "price") {
         const prices = await getPrices();
         return sendCanvas(api, event, makeListCanvas(prices));
       }
@@ -354,27 +360,45 @@ module.exports = {
       if (cmd === "buy" || cmd === "sell") {
         const k = (args[1] || "").toLowerCase();
         const rawYen = (args[2] || "").toLowerCase();
-        if (!COINS[k]) return reply("Koin gak ada. Pilih: btc / eth / sol\nContoh: ,saham buy btc 1000");
+        if (!COINS[k]) return reply("Koin gak ada. Pilih: btc / eth / sol\nContoh: .saham buy btc 1000");
         const prices = await getPrices();
         const priceYen = prices[k].priceYen;
         const all = loadPf();
         if (!all[userID]) all[userID] = {};
-        if (!all[userID][k]) all[userID][k] = { amount: 0, avg: 0 };
+        for (const key of Object.keys(COINS)) {
+          const h = all[userID][key];
+          if (h && h.modal === undefined) h.modal = Math.round(h.amount * h.avg);
+        }
+        if (!all[userID][k]) all[userID][k] = { amount: 0, avg: 0, modal: 0 };
         const hold = all[userID][k];
         cleanDust(hold, priceYen);
 
         if (cmd === "buy") {
           const yenIn = Math.round(parseFloat(rawYen));
           if (!Number.isInteger(yenIn) || isNaN(yenIn) || yenIn < MIN_BUY) return reply(`Minimal beli saham *${MIN_BUY} yen*.`);
+          if (yenIn > MAX_BUY) return reply(`Maksimal beli saham *${fmt(MAX_BUY)} yen* sekali beli.`);
+          cleanAllDust(all[userID], prices);
+          const totalModal = Object.keys(COINS).reduce((s, key) =>
+            s + Math.round(all[userID][key]?.modal || 0), 0);
+          const sisaKuota = MAX_SALDO - totalModal;
+          if (sisaKuota < MIN_BUY) return reply(`Saldo buy kamu udah *${fmt(totalModal)} yen*, maksimal *${fmt(MAX_SALDO)} yen*.\nSell dulu baru bisa beli lagi.`);
+          if (yenIn > sisaKuota) return reply(`Saldo buy kamu *${fmt(totalModal)} yen*, cuma bisa beli lagi *${fmt(sisaKuota)} yen*.\nSell dulu kalau mau beli lebih.`);
           if (getYen() < yenIn) return reply(`Yen gak cukup. Butuh *${fmt(yenIn)} yen*, kamu punya *${fmt(getYen())} yen*.`);
           const amountCoin = yenIn / priceYen;
           const modalLama = hold.amount * hold.avg;
           hold.amount += amountCoin;
           hold.avg = Math.round((modalLama + yenIn) / hold.amount);
+          hold.modal = Math.round((hold.modal || 0) + yenIn);
           setUser(userID, "yen", getYen() - yenIn);
           savePf(all);
           return reply(`*BUY BERHASIL*\n\nKoin: ${COINS[k].name} (${COINS[k].id})\nDapet: ${fmtCoin(amountCoin, COINS[k].decimals)} ${COINS[k].id}\nHarga / koin: ${fmt(priceYen)} yen\nTotal: ${fmt(yenIn)} yen\nSisa yen: ${fmt(getYen())} yen\n24h: ${prices[k].change >= 0 ? "+" : ""}${prices[k].change.toFixed(2)}%`);
         }
+
+        const kurangiModal = (amountCoin) => {
+          if (hold.amount <= 0) { hold.modal = 0; return; }
+          const fraksi = Math.min(1, amountCoin / hold.amount);
+          hold.modal = fraksi >= 1 ? 0 : Math.max(0, Math.round((hold.modal || 0) * (1 - fraksi)));
+        };
 
         const jual = (amountCoin, kotor) => {
           const pajak = Math.floor(kotor * PAJAK_SELL);
@@ -384,26 +408,29 @@ module.exports = {
           return reply(`*SELL BERHASIL*\n\nKoin: ${COINS[k].name} (${COINS[k].id})\nJual: ${fmtCoin(amountCoin, COINS[k].decimals)} ${COINS[k].id}\nHarga / koin: ${fmt(priceYen)} yen\nTotal: ${fmt(kotor)} yen\nPajak 10%: -${fmt(pajak)} yen\nDiterima: ${fmt(bersih)} yen\nSisa yen: ${fmt(getYen())} yen\n24h: ${prices[k].change >= 0 ? "+" : ""}${prices[k].change.toFixed(2)}%`);
         };
 
-        if (rawYen === "all" || rawYen === "semua") {
+        if (rawYen === "all") {
           if (hold.amount <= 0) return reply(`Kamu gak punya ${COINS[k].id}.`);
           const amountCoin = hold.amount;
           const totalYen = Math.round(amountCoin * priceYen);
+          kurangiModal(amountCoin);
           hold.amount = 0; hold.avg = 0;
           return jual(amountCoin, totalYen);
         }
 
         const yenOut = Math.round(parseFloat(rawYen));
-        if (!Number.isInteger(yenOut) || isNaN(yenOut) || yenOut < 1) return reply("Yen harus bilangan bulat, contoh *,saham sell btc 500* atau *,saham sell btc all*");
+        if (!Number.isInteger(yenOut) || isNaN(yenOut) || yenOut < 1) return reply("Yen harus bilangan bulat, contoh *.saham sell btc 500* atau *.saham sell btc all*");
         const nilaiHold = Math.round(hold.amount * priceYen);
         if (nilaiHold < yenOut) return reply(`Nilai ${COINS[k].id} kamu cuma *${fmt(nilaiHold)} yen*.\nMau jual *${fmt(yenOut)} yen* gak cukup.`);
 
         if (nilaiHold - yenOut < 1) {
           const amountCoin = hold.amount;
+          kurangiModal(amountCoin);
           hold.amount = 0; hold.avg = 0;
           return jual(amountCoin, nilaiHold);
         }
 
         const amountCoin = yenOut / priceYen;
+        kurangiModal(amountCoin);
         hold.amount -= amountCoin;
         cleanDust(hold, priceYen);
         return jual(amountCoin, yenOut);
