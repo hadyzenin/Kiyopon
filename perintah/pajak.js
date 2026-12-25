@@ -56,7 +56,7 @@ const teks =
   `Berikutnya: *${format(berikutnya)} WIB*\n` +
   `Sisa waktu: *${sisaTeks} lagi*\n` +
   `─────────────────\n` +
-  `Pajak *20%* buat yen di atas *10.000*.`;
+  `Pajak *30%* buat yen di atas *10.000*.`;
 
     return api.sendMessage(teks, threadID, messageID);
   }
