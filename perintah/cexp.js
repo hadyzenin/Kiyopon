@@ -37,7 +37,7 @@ module.exports = {
       `*CONVERT BERHASIL*\n\n` +
       `-${yen.toLocaleString("id-ID")} yen\n` +
       `+${exp.toLocaleString("id-ID")} exp\n\n` +
-      `Sisa yen: *${(data.yen - yen).toLocaleString("id-ID")}*\n` +
+      `Sisa yen: *${(data.yen).toLocaleString("id-ID")}*\n` +
       `Total exp: *${((data.exp || 0) + exp).toLocaleString("id-ID")}*`,
       event.threadID,
       event.messageID
