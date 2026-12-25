@@ -13,7 +13,7 @@ if (!global.KiyotakaHandlers) global.KiyotakaHandlers = new Map()
 const CONFIG = {
   durasiSoal: 60 * 1000,
   hadiah: { ez: 5, hard: 20 },
-  exp: { ez: 3, hard: 5 },
+  exp: { ez: 5, hard: 10 },
   data: { ez: "mtkez", hard: "mtkhard" }
 }
 function rand(min, max) {
