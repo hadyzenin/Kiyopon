@@ -52,7 +52,8 @@ const DEFAULT_USER = {
     "streak": 0,
     "skata": 0,
     "mtkez": 0,
-    "mtkhard": 0
+    "mtkhard": 0,
+    "suit": 0
 };
 
 function migrateData() {
@@ -89,7 +90,7 @@ function addData(id) {
 function setUser(id, item, value) {
     if (!data[id]) return;
     const stringItem = ["nama", "pp", "bg", "title", "flag", "daily", "race", "lovers"];
-    const numberItem = ["yen", "exp", "level", "chat", "gacha", "rein", "cmd", "streak", "skata", "mtkez", "mtkhard"];
+    const numberItem = ["yen", "exp", "level", "chat", "gacha", "rein", "cmd", "streak", "skata", "mtkez", "mtkhard", "suit"];
     if (stringItem.includes(item)) {
         data[id][item] = value;
     } else if (numberItem.includes(item)) {
