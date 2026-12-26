@@ -428,7 +428,7 @@ async function downloadMedia(msg) {
         data[event.senderID].chat++;
         if (data[event.senderID].chat % 4 === 0) {
             data[event.senderID].yen += 1;
-            data[event.senderID].exp += 3;
+            data[event.senderID].exp += 5;
         }
         if (data[event.senderID].exp >= 100) {
             const naik = Math.floor(data[event.senderID].exp / 100);
