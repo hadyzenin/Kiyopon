@@ -108,8 +108,8 @@ const IKAN = [
 IKAN.forEach((ikan, i) => { ikan.id = i + 1; });
 const cariIkan = (nama, star) => IKAN.find(i => i.nama === nama && i.bintang === star);
 
-const HARGA_PER_KG = { 1: 3, 2: 6, 3: 12, 4: 25, 5: 60 };
-const EXP_IKAN = { 1: 5, 2: 7, 3: 10, 4: 15, 5: 30 };
+const HARGA_PER_KG = { 1: 3, 2: 5, 3: 15, 4: 25, 5: 50};
+const EXP_IKAN = { 1: 7, 2: 10, 3: 13, 4: 18, 5: 25 };
 const expDibutuhkan = (level) => 80 + (level - 1) * 40;
 
 function tambahExp(fish, star) {
