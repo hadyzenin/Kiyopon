@@ -6,9 +6,9 @@
 
 ![hady](https://skillicons.dev/icons?i=html,css,js,nodejs,bash&theme=dark) 
 
-![Stars](https://img.shields.io/github/stars/hadyzenin/Ayanokoji-Kiyotaka?style=flat-square&color=ffd75e)
-![Forks](https://img.shields.io/github/forks/hadyzenin/Ayanokoji-Kiyotaka?style=flat-square&color=1e9be0)
-![Last Commit](https://img.shields.io/github/last-commit/hadyzenin/Ayanokoji-Kiyotaka?style=flat-square&color=red)
+![Stars](https://img.shields.io/github/stars/hadyzenin/Ayanokoji-Kiyotaka?style=flat-square&color=red)
+![Forks](https://img.shields.io/github/forks/hadyzenin/Ayanokoji-Kiyotaka?style=flat-square&color=blue)
+![Last Commit](https://img.shields.io/github/last-commit/hadyzenin/Ayanokoji-Kiyotaka?style=flat-square&color=yellow)
 
 ## OWNER 
 
