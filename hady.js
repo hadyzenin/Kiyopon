@@ -6,10 +6,11 @@ const app = express();
 const { logo, ayanokoji } = require('./hady-zen/log');
 const fs = require('fs');
 const path = require('path');
+const axios = require("axios");
 const { DyAI } = require('./hady-zen/kiyoponAI');
 const { stikerAI } = require('./hady-zen/stikerAI');
 const { version } = require('./package');
-const { awalan, nama, admin, maintain, chatdm, imgbbkey, setting, nomorBot } = require('./dyzen');
+const { awalan, nama, admin, maintain, chatdm, imgbbkey, setting, nomorBot, firebase } = require('./dyzen');
 const sharp = require('sharp');
 const ffmpeg = require('fluent-ffmpeg');
 const ffmpegPath = require('ffmpeg-static');
@@ -53,7 +54,7 @@ const DEFAULT_USER = {
     "skata": 0,
     "mtkez": 0,
     "mtkhard": 0,
-    "suit": 0
+    "kimia": 0
 };
 
 function migrateData() {
@@ -90,7 +91,7 @@ function addData(id) {
 function setUser(id, item, value) {
     if (!data[id]) return;
     const stringItem = ["nama", "pp", "bg", "title", "flag", "daily", "race", "lovers"];
-    const numberItem = ["yen", "exp", "level", "chat", "gacha", "rein", "cmd", "streak", "skata", "mtkez", "mtkhard", "suit"];
+    const numberItem = ["yen", "exp", "level", "chat", "gacha", "rein", "cmd", "streak", "skata", "mtkez", "mtkhard", "kimia"];
     if (stringItem.includes(item)) {
         data[id][item] = value;
     } else if (numberItem.includes(item)) {
@@ -119,6 +120,7 @@ function simpan() {
     });
 }
 
+// AYANOKOJI PAJAK
 function bacaPajak() {
     try {
         if (fs.existsSync(PAJAK_PATH)) {
@@ -159,6 +161,39 @@ function cekPajak() {
     simpanPajak(sekarang);
     console.log(ayanokoji('pajak') + `Pajak selesai, ${kena} user kena, total ${totalPajak.toLocaleString('id-ID')} yen.`);
 }
+
+// AYANOKOJI GAME
+const FB = firebase;
+async function hadyGame(game) {
+  try {
+    const { data: claims } = await axios.get(`${FB}/${game}/claims.json`)
+    if (!claims) return
+
+    for (const [key, claim] of Object.entries(claims)) {
+      await axios.delete(`${FB}/${game}/claims/${key}.json`)
+
+      const { data: tokenData } = await axios.get(`${FB}/${game}/tokens/${claim.token}.json`)
+      if (!tokenData || Date.now() > tokenData.exp) continue
+      await axios.delete(`${FB}/${game}/tokens/${claim.token}.json`)
+
+      const skor = Math.min(Number(claim.skor) || 0, 10000)
+      const hadiah = Math.floor(skor / 50)
+      const exp = Math.floor(skor / 10)
+      if (hadiah <= 0 && exp <= 0) continue
+
+      const user = getData(tokenData.id) || {}
+      setUser(tokenData.id, "yen", (user.yen || 0) + hadiah)
+      setUser(tokenData.id, "exp", (user.exp || 0) + exp)
+    }
+  } catch (e) {
+    console.log(`Error ${game}:`, e.message)
+  }
+}
+
+setInterval(() => {
+  hadyGame("rps")
+  hadyGame("sdx")
+}, 5000)
 
 //LOG AYANOKOJI
 console.log(kiyopon);
@@ -438,7 +473,7 @@ async function downloadMedia(msg) {
             await api.sendMessage(`Selamat *${data[event.senderID].nama}*, Kamu telah naik ke level ${data[event.senderID].level}!`, event.threadID);
         }
         simpan();
-
+        
 // ONCHAT AYANOKOJI
 const senderNum = event.senderID.split('@')[0].split(':')[0];
 const senderFull = event.senderID;
