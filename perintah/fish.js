@@ -108,9 +108,9 @@ const IKAN = [
 IKAN.forEach((ikan, i) => { ikan.id = i + 1; });
 const cariIkan = (nama, star) => IKAN.find(i => i.nama === nama && i.bintang === star);
 
-const HARGA_PER_KG = { 1: 3, 2: 5, 3: 15, 4: 25, 5: 50};
+const HARGA_PER_KG = { 1: 3, 2: 5, 3: 10, 4: 20, 5: 40 };
 const EXP_IKAN = { 1: 7, 2: 10, 3: 13, 4: 18, 5: 25 };
-const expDibutuhkan = (level) => 80 + (level - 1) * 40;
+const expDibutuhkan = (level) => 100 + (level - 1) * 50;
 
 function tambahExp(fish, star) {
   const dapat = EXP_IKAN[star] || 0;
@@ -203,7 +203,7 @@ function latar(ctx, W, H, bgImg) {
   ctx.restore();
 }
 
-function kotak(ctx, x, y, w, h, warna, r = 22) {
+function kotak(ctx, x, y, w, h, warna, r = 18) {
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
@@ -212,10 +212,10 @@ function kotak(ctx, x, y, w, h, warna, r = 22) {
   g.addColorStop(1, "rgba(6,14,36,0.95)");
   ctx.fillStyle = g;
   ctx.shadowColor = warna;
-  ctx.shadowBlur = 16;
+  ctx.shadowBlur = 14;
   ctx.fill();
   ctx.shadowBlur = 0;
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2;
   ctx.strokeStyle = warna;
   ctx.stroke();
   ctx.beginPath();
@@ -232,54 +232,54 @@ function teks(ctx, str, x, y, font, warna, align = "left", glow = null) {
   ctx.textBaseline = "middle";
   ctx.font = font;
   ctx.fillStyle = warna;
-  if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 14; }
+  if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 12; }
   ctx.fillText(str, x, y);
   ctx.restore();
 }
 
 function pill(ctx, x, y, str, warna) {
   ctx.save();
-  ctx.font = `900 26px ${FONT_TITLE}`;
-  const w = ctx.measureText(str).width + 44, h = 48;
+  ctx.font = `900 20px ${FONT_TITLE}`;
+  const w = ctx.measureText(str).width + 34, h = 38;
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, h / 2);
   ctx.fillStyle = "rgba(4,10,28,0.85)";
   ctx.fill();
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2;
   ctx.strokeStyle = warna;
   ctx.shadowColor = warna;
-  ctx.shadowBlur = 12;
+  ctx.shadowBlur = 10;
   ctx.stroke();
   ctx.restore();
-  teks(ctx, str, x + w / 2, y + h / 2 + 1, "900 26px Sans", "#ffffff", "center", warna);
+  teks(ctx, str, x + w / 2, y + h / 2 + 1, "900 20px Sans", "#ffffff", "center", warna);
   return w;
 }
 
 async function header(ctx, W, data, judul, sub) {
   const [bgImg, ppImg] = await Promise.all([loadSafe(data.bg), loadSafe(data.pp)]);
   latar(ctx, W, ctx.canvas.height, bgImg);
-  teks(ctx, judul, 48, 62, "900 52px Sans", "#ffffff", "left", "rgba(80,200,255,0.95)");
-  teks(ctx, sub, 50, 112, "700 25px Sans", "rgba(170,220,255,0.9)");
+  teks(ctx, judul, 48, 52, "900 38px Sans", "#ffffff", "left", "rgba(80,200,255,0.95)");
+  teks(ctx, sub, 50, 92, "700 19px Sans", "rgba(170,220,255,0.9)");
   ctx.save();
   const line = ctx.createLinearGradient(48, 0, W - 48, 0);
   line.addColorStop(0, "#22c8ff");
   line.addColorStop(1, "rgba(34,200,255,0)");
   ctx.fillStyle = line;
   ctx.shadowColor = "#22c8ff";
-  ctx.shadowBlur = 12;
+  ctx.shadowBlur = 10;
   ctx.beginPath();
-  ctx.roundRect(48, 140, W - 96, 4, 2);
+  ctx.roundRect(48, 118, W - 96, 3, 2);
   ctx.fill();
   ctx.restore();
   if (ppImg) {
-    const cx = W - 112, cy = 82, r = 56;
+    const cx = W - 96, cy = 68, r = 42;
     ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, r + 7, 0, Math.PI * 2);
-    ctx.lineWidth = 5;
+    ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+    ctx.lineWidth = 4;
     ctx.strokeStyle = "#22c8ff";
     ctx.shadowColor = "#22c8ff";
-    ctx.shadowBlur = 24;
+    ctx.shadowBlur = 20;
     ctx.stroke();
     ctx.restore();
     ctx.save();
@@ -291,67 +291,65 @@ async function header(ctx, W, data, judul, sub) {
   }
 }
 
-async function kirimInv(api, event, data, fish) {
+async function kirimInv(api, event, data, fish, page = 1) {
   const inv = Object.values(fish.inv || {})
     .sort((a, b) => b.bintang - a.bintang || a.nama.localeCompare(b.nama));
-  const tampil = inv.slice(0, 15);
-  const W = 1100, margin = 48, rowH = 92, rowGap = 16;
-  const H = 190 + Math.max(1, tampil.length) * (rowH + rowGap) + 70;
+  const perPage = 10;
+  const totalPage = Math.max(1, Math.ceil(inv.length / perPage));
+  page = Math.min(Math.max(1, page), totalPage);
+  const tampil = inv.slice((page - 1) * perPage, page * perPage);
+  const W = 1100, margin = 48, rowH = 64, rowGap = 12;
+  const H = 150 + Math.max(1, tampil.length) * (rowH + rowGap) + 60;
   const canvas = Canvas.createCanvas(W, H);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   const totalIkan = inv.reduce((s, i) => s + i.jumlah, 0);
-  await header(ctx, W, data, "FISH INVENTORY", `${data.nama || "Kiyopon"}  •  ${fmt(totalIkan)}/${fish.capacity} slot  •  ${inv.length} jenis`);
+  await header(ctx, W, data, "FISH INVENTORY", `${data.nama || "Kiyopon"}  •  ${fmt(totalIkan)}/${fish.capacity} slot  •  ${inv.length} jenis  •  Page ${page}/${totalPage}`);
 
   if (!tampil.length) {
-    kotak(ctx, margin, 190, W - margin * 2, 150, "rgba(80,170,255,0.6)");
-    teks(ctx, "Belum ada ikan", W / 2, 245, "900 36px Sans", "rgba(170,220,255,0.85)", "center");
+    kotak(ctx, margin, 150, W - margin * 2, 110, "rgba(80,170,255,0.6)");
+    teks(ctx, "Belum ada ikan", W / 2, 205, "900 28px Sans", "rgba(170,220,255,0.85)", "center");
     return kirimCanvas(api, event, canvas, "fishinv");
   }
 
   const warnaBintang = { 1: "#9fb3c8", 2: "#2ee6a8", 3: "#4da3ff", 4: "#b06bff", 5: "#ffd700" };
   tampil.forEach((ikan, i) => {
-    const x = margin, y = 180 + i * (rowH + rowGap), w = W - margin * 2;
+    const x = margin, y = 140 + i * (rowH + rowGap), w = W - margin * 2;
     const warna = warnaBintang[ikan.bintang];
-    kotak(ctx, x, y, w, rowH, warna);
+    kotak(ctx, x, y, w, rowH, warna, 16);
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(x, y, 10, rowH, [22, 0, 0, 22]);
+    ctx.roundRect(x, y, 8, rowH, [16, 0, 0, 16]);
     ctx.fillStyle = warna;
     ctx.shadowColor = warna;
-    ctx.shadowBlur = 16;
+    ctx.shadowBlur = 12;
     ctx.fill();
     ctx.restore();
-    const cx = x + 66, cy = y + rowH / 2;
+    const cx = x + 52, cy = y + rowH / 2;
     ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-    const g = ctx.createLinearGradient(cx - 34, cy - 34, cx + 34, cy + 34);
+    ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+    const g = ctx.createLinearGradient(cx - 24, cy - 24, cx + 24, cy + 24);
     g.addColorStop(0, warna);
     g.addColorStop(1, "rgba(6,14,36,0.9)");
     ctx.fillStyle = g;
     ctx.shadowColor = warna;
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 14;
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2;
     ctx.strokeStyle = "rgba(255,255,255,0.7)";
     ctx.stroke();
     ctx.restore();
-    teks(ctx, `#${String(ikan.id || 0).padStart(2, "0")}`, cx, cy + 1, "900 26px Sans", "#ffffff", "center");
-    teks(ctx, ikan.nama, x + 124, cy - 16, "900 33px Sans", "#ffffff", "left", "rgba(0,0,0,0.9)");
-    teks(ctx, bintang(ikan.bintang), x + 124, cy + 24, "900 27px Sans", warna, "left", warna);
-    ctx.save();
-    ctx.font = `900 30px ${FONT_TITLE}`;
-    const str = `×${ikan.jumlah}`;
-    const pw = ctx.measureText(str).width + 48;
-    ctx.restore();
-    pill(ctx, x + w - pw - 24, cy - 24, str, warna);
+    teks(ctx, `#${String(ikan.id || 0).padStart(2, "0")}`, cx, cy + 1, "900 18px Sans", "#ffffff", "center");
+    teks(ctx, ikan.nama, x + 96, cy - 11, "900 24px Sans", "#ffffff", "left", "rgba(0,0,0,0.9)");
+    teks(ctx, bintang(ikan.bintang), x + 96, cy + 16, "900 19px Sans", warna, "left", warna);
+    teks(ctx, `×${ikan.jumlah}`, x + w - 28, cy, "900 24px Sans", warna, "right", warna);
   });
 
-  if (inv.length > tampil.length) {
-    teks(ctx, `+${inv.length - tampil.length} jenis ikan lainnya`, W / 2, H - 42, "700 24px Sans", "rgba(170,220,255,0.85)", "center");
+  if (totalPage > 1) {
+    teks(ctx, `Page ${page}/${totalPage}  •  ,fish inv ${page < totalPage ? page + 1 : 1} buat page berikutnya`, W / 2, H - 32, "700 20px Sans", "rgba(170,220,255,0.85)", "center");
   }
   return kirimCanvas(api, event, canvas, "fishinv");
 }
@@ -362,9 +360,9 @@ async function kirimStatus(api, event, data, fish) {
   const totalIkan = inv.reduce((s, i) => s + i.jumlah, 0);
   const nilaiInv = inv.reduce((s, i) => s + i.totalHarga, 0);
   const best = fish.best;
-  const W = 1100, margin = 48, gap = 20;
-  const cardW = (W - margin * 2 - gap) / 2, cardH = 158;
-  const H = 190 + 64 + 3 * (cardH + gap) + 150 + 50;
+  const W = 1100, margin = 48, gap = 16;
+  const cardW = (W - margin * 2 - gap) / 2, cardH = 118;
+  const H = 150 + 50 + 3 * (cardH + gap) + 100 + 40;
   const canvas = Canvas.createCanvas(W, H);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = true;
@@ -372,9 +370,9 @@ async function kirimStatus(api, event, data, fish) {
   await header(ctx, W, data, "FISH STATUS", `${data.nama || "Kiyopon"}  •  Pemancing Lv.${fish.level}`);
 
   let px = margin;
-  px += pill(ctx, px, 168, `Level ${fish.level}`, "#b06bff") + 16;
-  px += pill(ctx, px, 168, `EXP ${fish.exp}/${expDibutuhkan(fish.level)}`, "#2ee6a8") + 16;
-  pill(ctx, px, 168, `${fmt(data.yen)} ¥`, "#ffb020");
+  px += pill(ctx, px, 138, `Level ${fish.level}`, "#b06bff") + 14;
+  px += pill(ctx, px, 138, `EXP ${fish.exp}/${expDibutuhkan(fish.level)}`, "#2ee6a8") + 14;
+  pill(ctx, px, 138, `${fmt(data.yen)} ¥`, "#ffb020");
 
   const kartu = [
     ["UMPAN", fmt(fish.bait), "#2ee6a8", "◉"],
@@ -386,31 +384,31 @@ async function kirimStatus(api, event, data, fish) {
   ];
   kartu.forEach(([label, nilai, warna, ikon], i) => {
     const x = margin + (i % 2) * (cardW + gap);
-    const y = 248 + Math.floor(i / 2) * (cardH + gap);
+    const y = 192 + Math.floor(i / 2) * (cardH + gap);
     kotak(ctx, x, y, cardW, cardH, warna);
-    const cx = x + 58, cy = y + 52;
+    const cx = x + 48, cy = y + 40;
     ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 23, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(4,10,28,0.85)";
     ctx.fill();
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2;
     ctx.strokeStyle = warna;
     ctx.shadowColor = warna;
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 12;
     ctx.stroke();
     ctx.restore();
-    teks(ctx, ikon, cx, cy + 1, "900 30px Sans", warna, "center", warna);
-    teks(ctx, label, x + 104, cy, "800 23px Sans", "rgba(180,220,255,0.9)");
-    teks(ctx, nilai, x + 34, y + 118, "900 42px Sans", "#ffffff", "left", warna);
+    teks(ctx, ikon, cx, cy + 1, "900 23px Sans", warna, "center", warna);
+    teks(ctx, label, x + 84, cy, "800 18px Sans", "rgba(180,220,255,0.9)");
+    teks(ctx, nilai, x + 28, y + 92, "900 32px Sans", "#ffffff", "left", warna);
   });
 
-  const by = 248 + 3 * (cardH + gap);
-  kotak(ctx, margin, by, W - margin * 2, 130, "#ffd700");
-  teks(ctx, "★ IKAN TERBAIK", margin + 34, by + 38, "800 24px Sans", "#ffd700", "left", "#ffd700");
-  teks(ctx, best ? `${best.nama}  ${bintang(best.bintang)}` : "Belum ada, ayo mancing!", margin + 34, by + 90, "900 40px Sans", "#ffffff", "left", "rgba(255,215,0,0.8)");
+  const by = 192 + 3 * (cardH + gap);
+  kotak(ctx, margin, by, W - margin * 2, 100, "#ffd700");
+  teks(ctx, "★ IKAN TERBAIK", margin + 28, by + 30, "800 19px Sans", "#ffd700", "left", "#ffd700");
+  teks(ctx, best ? `${best.nama}  ${bintang(best.bintang)}` : "Belum ada, ayo mancing!", margin + 28, by + 70, "900 30px Sans", "#ffffff", "left", "rgba(255,215,0,0.8)");
   if (best) {
-    teks(ctx, `${best.berat.toLocaleString("id-ID")} kg`, W - margin - 34, by + 90, "900 34px Sans", "#ffd700", "right", "#ffd700");
+    teks(ctx, `${best.berat.toLocaleString("id-ID")} kg`, W - margin - 28, by + 70, "900 26px Sans", "#ffd700", "right", "#ffd700");
   }
   return kirimCanvas(api, event, canvas, "fishstatus");
 }
@@ -426,8 +424,8 @@ async function kirimTop(api, event, data, allFish, getData) {
     .sort((a, b) => b.best.bintang - a.best.bintang || b.best.berat - a.best.berat)
     .slice(0, 10);
 
-  const W = 1100, margin = 48, rowH = 96, rowGap = 16;
-  const H = 190 + Math.max(1, daftar.length) * (rowH + rowGap) + 70;
+  const W = 1100, margin = 48, rowH = 72, rowGap = 12;
+  const H = 150 + Math.max(1, daftar.length) * (rowH + rowGap) + 50;
   const canvas = Canvas.createCanvas(W, H);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = true;
@@ -435,45 +433,45 @@ async function kirimTop(api, event, data, allFish, getData) {
   await header(ctx, W, data, "TOP FISH", "Ikan tier tertinggi dan terberat");
 
   if (!daftar.length) {
-    kotak(ctx, margin, 190, W - margin * 2, 150, "rgba(80,170,255,0.6)");
-    teks(ctx, "Belum ada yang dapet ikan", W / 2, 245, "900 36px Sans", "#ffffff", "center");
-    teks(ctx, "Jadi yang pertama", W / 2, 295, "700 26px Sans", "rgba(170,220,255,0.85)", "center");
+    kotak(ctx, margin, 150, W - margin * 2, 110, "rgba(80,170,255,0.6)");
+    teks(ctx, "Belum ada yang dapet ikan", W / 2, 192, "900 28px Sans", "#ffffff", "center");
+    teks(ctx, "Jadi yang pertama", W / 2, 230, "700 20px Sans", "rgba(170,220,255,0.85)", "center");
     return kirimCanvas(api, event, canvas, "fishtop");
   }
 
   const warnaBintang = { 1: "#9fb3c8", 2: "#2ee6a8", 3: "#4da3ff", 4: "#b06bff", 5: "#ffd700" };
   const warnaRank = ["#ffd700", "#d7e3f0", "#ff9a3d"];
   daftar.forEach((u, i) => {
-    const x = margin, y = 180 + i * (rowH + rowGap), w = W - margin * 2;
+    const x = margin, y = 140 + i * (rowH + rowGap), w = W - margin * 2;
     const warna = warnaBintang[u.best.bintang];
     const rank = warnaRank[i] || "rgba(120,180,230,0.8)";
     const aku = String(u.id) === String(event.senderID);
-    kotak(ctx, x, y, w, rowH, aku ? "#2ee6a8" : warna);
-    const cx = x + 66, cy = y + rowH / 2;
+    kotak(ctx, x, y, w, rowH, aku ? "#2ee6a8" : warna, 16);
+    const cx = x + 54, cy = y + rowH / 2;
     ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-    const g = ctx.createLinearGradient(cx - 34, cy - 34, cx + 34, cy + 34);
+    ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+    const g = ctx.createLinearGradient(cx - 26, cy - 26, cx + 26, cy + 26);
     g.addColorStop(0, rank);
     g.addColorStop(1, "rgba(6,14,36,0.9)");
     ctx.fillStyle = g;
     ctx.shadowColor = rank;
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 14;
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2;
     ctx.strokeStyle = "rgba(255,255,255,0.7)";
     ctx.stroke();
     ctx.restore();
-    teks(ctx, `#${i + 1}`, cx, cy + 1, "900 28px Sans", "#ffffff", "center");
-    teks(ctx, `${u.nama}${aku ? " (kamu)" : ""}`, x + 124, cy - 18, "900 32px Sans", "#ffffff", "left", "rgba(0,0,0,0.9)");
-    teks(ctx, `${u.best.nama}  ${bintang(u.best.bintang)}`, x + 124, cy + 22, "800 26px Sans", warna, "left", warna);
+    teks(ctx, `#${i + 1}`, cx, cy + 1, "900 21px Sans", "#ffffff", "center");
+    teks(ctx, `${u.nama}${aku ? " (kamu)" : ""}`, x + 98, cy - 13, "900 24px Sans", "#ffffff", "left", "rgba(0,0,0,0.9)");
+    teks(ctx, `${u.best.nama}  ${bintang(u.best.bintang)}`, x + 98, cy + 16, "800 20px Sans", warna, "left", warna);
     const str = `${u.best.berat.toLocaleString("id-ID")} kg`;
     ctx.save();
-    ctx.font = `900 26px ${FONT_TITLE}`;
-    const pw = ctx.measureText(str).width + 44;
+    ctx.font = `900 20px ${FONT_TITLE}`;
+    const pw = ctx.measureText(str).width + 34;
     ctx.restore();
-    pill(ctx, x + w - pw - 24, cy - 24, str, warna);
+    pill(ctx, x + w - pw - 24, cy - 19, str, warna);
   });
 
   return kirimCanvas(api, event, canvas, "fishtop");
@@ -500,7 +498,7 @@ module.exports = {
     const rodIndex = fish.rod || 0;
     const rod = PANCING[rodIndex] || PANCING[0];
 
-    if (sub === "inv") return kirimInv(api, event, data, fish);
+    if (sub === "inv") return kirimInv(api, event, data, fish, parseInt(args[1], 10) || 1);
     if (sub === "status") return kirimStatus(api, event, data, fish);
     if (sub === "top") return kirimTop(api, event, data, allFish, getData);
 
@@ -559,7 +557,7 @@ module.exports = {
         saveFish(allFish);
         return reply(`Berhasil beli pancing *${target.nama}* seharga *${fmt(target.harga)} yen*.`);
       }
-       return api.sendMessage("Sub perintah salah, pakai *,fish buy <umpan/rod>*", event.threadID, event.messageID);
+      return api.sendMessage("Sub perintah salah, pakai *,fish buy <umpan/rod>*", event.threadID, event.messageID);
     }
 
     if (sub === "upgrade") {
@@ -638,7 +636,7 @@ module.exports = {
         `━━━━━━━━━━━━━━━━━\n` +
         `*,fish* - Mancing (1 umpan)\n` +
         `*,fish bulk [1-5]* - Mancing sekaligus\n` +
-        `*,fish inv* - Lihat inventory\n` +
+        `*,fish inv [page]* - Lihat inventory (10 ikan/page)\n` +
         `*,fish status* - Status pemancing\n` +
         `*,fish top* - Top ikan terbaik\n` +
         `*,fish toko* - Toko pancing\n` +
