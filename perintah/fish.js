@@ -48,47 +48,47 @@ const HARGA_UMPAN = 3;
 
 const PANCING = [
   { nama: "Bambu", harga: 0, level: 1, luck: 0, beratBonus: 1, maxBintang: 2, zonk: 0.30, maxBerat: 2 },
-  { nama: "Kayu", harga: 150, level: 5, luck: 1, beratBonus: 1.05, maxBintang: 3, zonk: 0.27, maxBerat: 5 },
-  { nama: "Besi", harga: 500, level: 12, luck: 2, beratBonus: 1.1, maxBintang: 3, zonk: 0.24, maxBerat: 10 },
-  { nama: "Karbon", harga: 1500, level: 25, luck: 3, beratBonus: 1.2, maxBintang: 4, zonk: 0.20, maxBerat: 25 },
+  { nama: "Kayu", harga: 200, level: 5, luck: 1, beratBonus: 1.05, maxBintang: 3, zonk: 0.27, maxBerat: 5 },
+  { nama: "Besi", harga: 700, level: 15, luck: 2, beratBonus: 1.1, maxBintang: 3, zonk: 0.24, maxBerat: 10 },
+  { nama: "Karbon", harga: 2000, level: 25, luck: 3, beratBonus: 1.2, maxBintang: 4, zonk: 0.20, maxBerat: 25 },
   { nama: "Emas", harga: 4000, level: 40, luck: 5, beratBonus: 1.3, maxBintang: 4, zonk: 0.16, maxBerat: 50 },
   { nama: "Legendaris", harga: 10000, level: 60, luck: 8, beratBonus: 1.5, maxBintang: 5, zonk: 0.12, maxBerat: 120 },
   { nama: "Mithril", harga: 20000, level: 70, luck: 10, beratBonus: 1.6, maxBintang: 5, zonk: 0.10, maxBerat: 150 },
-  { nama: "Naga", harga: 40000, level: 85, luck: 13, beratBonus: 1.8, maxBintang: 5, zonk: 0.08, maxBerat: 200 },
-  { nama: "Dewa Laut", harga: 80000, level: 100, luck: 16, beratBonus: 2, maxBintang: 5, zonk: 0.05, maxBerat: 300 }
+  { nama: "Naga", harga: 30000, level: 85, luck: 13, beratBonus: 1.8, maxBintang: 5, zonk: 0.08, maxBerat: 200 },
+  { nama: "Dewa Laut", harga: 100000, level: 100, luck: 16, beratBonus: 2, maxBintang: 5, zonk: 0.05, maxBerat: 300 }
 ];
 
 const IKAN = [
   { nama: "Ikan Kecil", bintang: 1, min: 0.1, max: 0.5 },
   { nama: "Ikan Mas", bintang: 1, min: 0.2, max: 1 },
-  { nama: "Lele", bintang: 1, min: 0.3, max: 1.5 },
+  { nama: "Lele", bintang: 1, min: 0.2, max: 1.2 },
   { nama: "Mujair", bintang: 1, min: 0.2, max: 0.8 },
   { nama: "Sepat", bintang: 1, min: 0.1, max: 0.4 },
   { nama: "Wader", bintang: 1, min: 0.1, max: 0.3 },
-  { nama: "Nila", bintang: 2, min: 0.4, max: 2 },
-  { nama: "Gurame", bintang: 2, min: 0.5, max: 2.5 },
-  { nama: "Patin", bintang: 2, min: 0.8, max: 4 },
+  { nama: "Nila", bintang: 2, min: 0.3, max: 2 },
+  { nama: "Gurame", bintang: 2, min: 0.5, max: 2.2 },
+  { nama: "Patin", bintang: 2, min: 0.8, max: 3 },
   { nama: "Bawal", bintang: 2, min: 0.4, max: 1.8 },
   { nama: "Tawes", bintang: 2, min: 0.3, max: 1.2 },
   { nama: "Kembung", bintang: 2, min: 0.2, max: 0.9 },
   { nama: "Kakap", bintang: 3, min: 1, max: 5 },
-  { nama: "Tuna", bintang: 3, min: 2, max: 10 },
+  { nama: "Tuna", bintang: 3, min: 2, max: 7 },
   { nama: "Salmon", bintang: 3, min: 1.5, max: 7 },
   { nama: "Kerapu", bintang: 3, min: 1, max: 6 },
   { nama: "Baronang", bintang: 3, min: 0.5, max: 2 },
   { nama: "Tongkol", bintang: 3, min: 1, max: 4 },
-  { nama: "Hiu Kecil", bintang: 4, min: 5, max: 25 },
-  { nama: "Ikan Pedang", bintang: 4, min: 8, max: 40 },
-  { nama: "Marlin", bintang: 4, min: 10, max: 50 },
+  { nama: "Hiu Kecil", bintang: 4, min: 5, max: 20 },
+  { nama: "Ikan Pedang", bintang: 4, min: 8, max: 30 },
+  { nama: "Marlin", bintang: 4, min: 10, max: 40 },
   { nama: "Pari", bintang: 4, min: 3, max: 20 },
   { nama: "Arwana", bintang: 4, min: 1, max: 4 },
   { nama: "Belut Listrik", bintang: 4, min: 2, max: 10 },
   { nama: "Ikan Emas", bintang: 5, min: 0.5, max: 2 },
-  { nama: "Naga Laut", bintang: 5, min: 20, max: 80 },
+  { nama: "Naga Laut", bintang: 5, min: 20, max: 70 },
   { nama: "Leviathan", bintang: 5, min: 30, max: 100 },
-  { nama: "Kraken Kecil", bintang: 5, min: 15, max: 60 },
+  { nama: "Kraken Kecil", bintang: 5, min: 15, max: 50 },
   { nama: "Ikan Pelangi", bintang: 5, min: 0.3, max: 1 },
-  { nama: "Raja Tuna", bintang: 5, min: 25, max: 90 },
+  { nama: "Raja Tuna", bintang: 5, min: 25, max: 80 },
   { nama: "Betok", bintang: 1, min: 0.1, max: 0.4 },
   { nama: "Gabus", bintang: 1, min: 0.3, max: 1.2 },
   { nama: "Keting", bintang: 1, min: 0.1, max: 0.6 },
@@ -299,7 +299,7 @@ async function kirimInv(api, event, data, fish, page = 1) {
   page = Math.min(Math.max(1, page), totalPage);
   const tampil = inv.slice((page - 1) * perPage, page * perPage);
   const W = 1100, margin = 48, rowH = 64, rowGap = 12;
-  const H = 150 + Math.max(1, tampil.length) * (rowH + rowGap) + 60;
+  const H = 150 + Math.max(1, tampil.length) * (rowH + rowGap) + 24;
   const canvas = Canvas.createCanvas(W, H);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = true;
@@ -342,15 +342,12 @@ async function kirimInv(api, event, data, fish, page = 1) {
     ctx.strokeStyle = "rgba(255,255,255,0.7)";
     ctx.stroke();
     ctx.restore();
-    teks(ctx, `#${String(ikan.id || 0).padStart(2, "0")}`, cx, cy + 1, "900 18px Sans", "#ffffff", "center");
+    teks(ctx, `${String(ikan.id || 0).padStart(2, "0")}`, cx, cy + 1, "900 18px Sans", "#ffffff", "center");
     teks(ctx, ikan.nama, x + 96, cy - 11, "900 24px Sans", "#ffffff", "left", "rgba(0,0,0,0.9)");
-    teks(ctx, bintang(ikan.bintang), x + 96, cy + 16, "900 19px Sans", warna, "left", warna);
+    teks(ctx, `${bintang(ikan.bintang)}  •  ${(ikan.totalBerat || 0).toLocaleString("id-ID")} kg`, x + 96, cy + 16, "900 19px Sans", warna, "left", warna);
     teks(ctx, `×${ikan.jumlah}`, x + w - 28, cy, "900 24px Sans", warna, "right", warna);
   });
 
-  if (totalPage > 1) {
-    teks(ctx, `Page ${page}/${totalPage}  •  ,fish inv ${page < totalPage ? page + 1 : 1} buat page berikutnya`, W / 2, H - 32, "700 20px Sans", "rgba(170,220,255,0.85)", "center");
-  }
   return kirimCanvas(api, event, canvas, "fishinv");
 }
 
@@ -477,6 +474,67 @@ async function kirimTop(api, event, data, allFish, getData) {
   return kirimCanvas(api, event, canvas, "fishtop");
 }
 
+async function kirimToko(api, event, data, fish) {
+  const rodIndex = fish.rod || 0;
+  const W = 1100, margin = 48, gap = 16;
+  const cardW = (W - margin * 2 - gap) / 2, cardH = 104;
+  const rowH = 58, rowGap = 10;
+  const listY = 150 + cardH + 46;
+  const H = listY + PANCING.length * (rowH + rowGap) + 24;
+  const canvas = Canvas.createCanvas(W, H);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  await header(ctx, W, data, "FISH SHOP", `${data.nama || "Kiyopon"}  •  ${fmt(data.yen)} ¥  •  Level ${fish.level}`);
+
+  const kartu = [
+    ["UMPAN", `${HARGA_UMPAN} ¥ / biji`, `Umpanmu: ${fmt(fish.bait)}  •  ,fish buy umpan 10`, "#2ee6a8"],
+    ["UPGRADE INV", "100 ¥ / +5 slot", `Slot: ${fish.capacity}/100  •  ,fish upgrade`, "#ffb020"]
+  ];
+  kartu.forEach(([label, nilai, sub, warna], i) => {
+    const x = margin + i * (cardW + gap), y = 140;
+    kotak(ctx, x, y, cardW, cardH, warna);
+    teks(ctx, label, x + 24, y + 28, "800 18px Sans", warna, "left", warna);
+    teks(ctx, nilai, x + 24, y + 58, "900 28px Sans", "#ffffff", "left", warna);
+    teks(ctx, sub, x + 24, y + 86, "700 16px Sans", "rgba(180,220,255,0.9)");
+  });
+
+  teks(ctx, "PANCING", margin, listY - 22, "900 22px Sans", "#ffffff", "left", "rgba(80,200,255,0.9)");
+  teks(ctx, ",fish buy rod <nama>", W - margin, listY - 22, "700 17px Sans", "rgba(170,220,255,0.85)", "right");
+
+  PANCING.forEach((p, i) => {
+    const x = margin, y = listY + i * (rowH + rowGap), w = W - margin * 2;
+    const dipakai = i === rodIndex, punya = i < rodIndex;
+    const terkunci = fish.level < p.level;
+    const warna = dipakai ? "#2ee6a8" : punya ? "#4da3ff" : terkunci ? "#5a6b80" : "#ffb020";
+    kotak(ctx, x, y, w, rowH, warna, 14);
+    const cx = x + 46, cy = y + rowH / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 21, 0, Math.PI * 2);
+    const g = ctx.createLinearGradient(cx - 21, cy - 21, cx + 21, cy + 21);
+    g.addColorStop(0, warna);
+    g.addColorStop(1, "rgba(6,14,36,0.9)");
+    ctx.fillStyle = g;
+    ctx.shadowColor = warna;
+    ctx.shadowBlur = 12;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(255,255,255,0.7)";
+    ctx.stroke();
+    ctx.restore();
+    teks(ctx, `${i + 1}`, cx, cy + 1, "900 19px Sans", "#ffffff", "center");
+    teks(ctx, p.nama, x + 84, cy - 10, "900 22px Sans", terkunci ? "rgba(200,215,230,0.75)" : "#ffffff", "left", "rgba(0,0,0,0.9)");
+    teks(ctx, `Maks ${bintang(p.maxBintang)}  •  Kuat ${p.maxBerat} kg`, x + 84, cy + 15, "800 16px Sans", warna, "left", warna);
+    const kanan = dipakai ? "✓ Dipakai" : punya ? "Punya" : `${fmt(p.harga)} ¥`;
+    teks(ctx, kanan, x + w - 24, cy - 10, "900 21px Sans", warna, "right", warna);
+    teks(ctx, terkunci && !punya && !dipakai ? `Butuh Level ${p.level}` : `Level ${p.level}+`, x + w - 24, cy + 15, "700 16px Sans", "rgba(180,220,255,0.9)", "right");
+  });
+
+  return kirimCanvas(api, event, canvas, "fishtoko");
+}
+
 module.exports = {
   hady: {
     nama: "fish",
@@ -501,34 +559,7 @@ module.exports = {
     if (sub === "inv") return kirimInv(api, event, data, fish, parseInt(args[1], 10) || 1);
     if (sub === "status") return kirimStatus(api, event, data, fish);
     if (sub === "top") return kirimTop(api, event, data, allFish, getData);
-
-    if (sub === "toko") {
-      let teksShop =
-        `🎣 *FISH SHOP*\n` +
-        `━━━━━━━━━━━━━━━━━\n` +
-        `🪱 *UMPAN*\n` +
-        `Harga: *${HARGA_UMPAN} yen* / biji\n` +
-        `Umpan: *${fmt(fish.bait)} umpan*\n` +
-        `Beli: *,fish buy umpan 10*\n` +
-        `━━━━━━━━━━━━━━━━━\n` +
-        `🎒 *UPGRADE INVENTORY*\n` +
-        `Harga: *100 yen* / +5 slot\n` +
-        `Slot: *${fish.capacity} slot* (maks 100)\n` +
-        `Beli: *,fish upgrade*\n` +
-        `━━━━━━━━━━━━━━━━━\n` +
-        `🎣 *PANCING*\n`;
-      PANCING.forEach((p, i) => {
-        const status = i === rodIndex ? " ✓ dipakai" : i < rodIndex ? " ✓ punya" : "";
-        teksShop +=
-          `\n*${i + 1}. ${p.nama}*${status}\n` +
-          `   ${fmt(p.harga)} yen • Level ${p.level}+\n` +
-          `   Maks ${bintang(p.maxBintang)} • Kuat ${p.maxBerat} kg\n`;
-      });
-      teksShop +=
-        `━━━━━━━━━━━━━━━━━\n` +
-        `Beli: *,fish buy rod besi*`;
-      return reply(teksShop);
-    }
+    if (sub === "toko") return kirimToko(api, event, data, fish);
 
     if (sub === "buy") {
       const barang = (args[1] || "").toLowerCase();
@@ -699,7 +730,7 @@ module.exports = {
         totalNaik += hasilExp.naik;
         totalHarga += harga;
         dapet += 1;
-        baris.push(`${n}. *#${String(ikan.id).padStart(2, "0")} ${ikan.nama}* ${bintang(star)} • ${berat.toLocaleString("id-ID")} kg • ${fmt(harga)} yen`);
+        baris.push(`${n}. *${ikan.nama}* ${bintang(star)} • ${berat.toLocaleString("id-ID")} kg • ${fmt(harga)} yen`);
       }
       saveFish(allFish);
 
@@ -708,9 +739,8 @@ module.exports = {
         `━━━━━━━━━━━━━━━━━\n` +
         baris.join("\n") + `\n` +
         `━━━━━━━━━━━━━━━━━\n` +
-        `Dapet: *${dapet} ikan* • Nilai: *${fmt(totalHarga)} yen*\n` +
-        `EXP: *+${totalExp}* (${fish.exp}/${expDibutuhkan(fish.level)})` +
-        (totalNaik ? `\nLevel fish naik jadi *${fish.level}*!` : ``) + `\n` +
+        `Exp: *+${totalExp}*\n` +
+        `Dapet: *${dapet} ikan* • Harga: *${fmt(totalHarga)} yen*\n` +
         `Umpan sisa: *${fmt(fish.bait)}* • Slot: *${isiAwal + dapet}/${fish.capacity}*`
       );
     }
@@ -764,11 +794,10 @@ module.exports = {
     return reply(
       `🎣 *DAPET IKAN!*\n` +
       `━━━━━━━━━━━━━━━━━\n` +
-      `*#${String(ikan.id).padStart(2, "0")} ${ikan.nama}*\n${bintang(star)}\n` +
+      `*${ikan.nama}*\n${bintang(star)}\n` +
       `Berat: *${berat.toLocaleString("id-ID")} kg*\n` +
       `Harga: *${fmt(harga)} yen*\n` +
-      `EXP: *+${expDapat}* (${fish.exp}/${expDibutuhkan(fish.level)})\n` +
-      (levelNaik ? `Level fish naik jadi *${fish.level}*!\n` : ``) +
+      `Exp: *+${expDapat}*\n` +
       `━━━━━━━━━━━━━━━━━\n` +
       `Umpan sisa: *${fmt(fish.bait)}* • Slot: *${isiInv + 1}/${fish.capacity}*`
     );
