@@ -10,7 +10,7 @@ const DEFAULT_BG = "https://raw.githubusercontent.com/hadyzenin/hady-link/main/m
 
 if (!global.KiyotakaHandlers) global.KiyotakaHandlers = new Map()
 
-const CONFIG = { hadiahYen: 5, hadiahExp: 5, durasiSesi: 60 * 1000 }
+const CONFIG = { hadiahYen: 5, hadiahExp: 10, durasiSesi: 60 * 1000 }
 
 const KATA = [
   "apa", "itu", "ini", "dia", "kamu", "saya", "kita", "kami", "mereka", "beliau",
