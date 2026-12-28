@@ -34,7 +34,7 @@ module.exports = {
 
     const teks =
       `🎁 *DAILY*\n\n` +
-      `*Yen* dapet 20 yen\n` +
+      `*Yen* dapet 15 yen\n` +
       `*Exp* dapet 100 exp\n\n` +
       `Balas pesan ini dengan *yen* atau *exp*.`
 
@@ -59,7 +59,7 @@ module.exports = {
         const streak = hitungStreak(dataNow, hady)
 
         if (jawaban === "yen") {
-          setUser(event.senderID, "yen", (dataNow.yen || 0) + 20)
+          setUser(event.senderID, "yen", (dataNow.yen || 0) + 15)
           setUser(event.senderID, "daily", hady)
           setUser(event.senderID, "streak", streak)
           api.sendMessage(`Kamu berhasil mengklaim *20 yen*, streak: *${streak} hari*`, event.threadID, event.messageID)
