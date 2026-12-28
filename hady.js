@@ -7,10 +7,11 @@ const { logo, ayanokoji } = require('./hady-zen/log');
 const fs = require('fs');
 const path = require('path');
 const axios = require("axios");
+const { upgit, hapusgit, upkode } = require("./hady-zen/github");
 const { DyAI } = require('./hady-zen/kiyoponAI');
 const { stikerAI } = require('./hady-zen/stikerAI');
 const { version } = require('./package');
-const { awalan, nama, admin, maintain, chatdm, imgbbkey, setting, nomorBot, firebase } = require('./dyzen');
+const { awalan, nama, admin, maintain, chatdm, setting, nomorBot, firebase, game } = require('./dyzen');
 const sharp = require('sharp');
 const ffmpeg = require('fluent-ffmpeg');
 const ffmpegPath = require('ffmpeg-static');
@@ -19,7 +20,7 @@ const { kuldown } = require('./hady-zen/kuldown');
 const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadContentFromMessage } = require("@whiskeysockets/baileys");
 
 const kiyopon = logo.ayanokoji;
-global.Ayanokoji = { awalan: awalan, nama: nama, admin: admin, logo: logo, imgbbkey: imgbbkey };
+global.Ayanokoji = { awalan: awalan, nama: nama, admin: admin, logo: logo, game: game, firebase: firebase };
 if (!global.KiyotakaHandlers) global.KiyotakaHandlers = new Map();
 
 //DATA AYANOKOJI 
@@ -36,7 +37,7 @@ if (fs.existsSync(DB_PATH)) {
 }
 const DEFAULT_USER = {
     "nama": "Kiyopon",
-    "yen": 0,
+    "yen": 10,
     "exp": 0,
     "level": 1,
     "chat": 0,
@@ -57,7 +58,9 @@ const DEFAULT_USER = {
     "kimia": 0,
     "rps": 0,
     "sdx": 0,
-    "chess": 0
+    "chess": 0,
+    "ttt": 0,
+    "sos": 0
 };
 
 function migrateData() {
@@ -94,7 +97,7 @@ function addData(id) {
 function setUser(id, item, value) {
     if (!data[id]) return;
     const stringItem = ["nama", "pp", "bg", "title", "flag", "daily", "race", "lovers"];
-    const numberItem = ["yen", "exp", "level", "chat", "gacha", "rein", "cmd", "streak", "skata", "mtkez", "mtkhard", "kimia", "sdx", "rps", "chess"];
+    const numberItem = ["yen", "exp", "level", "chat", "gacha", "rein", "cmd", "streak", "skata", "mtkez", "mtkhard", "kimia", "sdx", "rps", "chess", "ttt", "sos"];
     if (stringItem.includes(item)) {
         data[id][item] = value;
     } else if (numberItem.includes(item)) {
@@ -165,44 +168,6 @@ function cekPajak() {
     console.log(ayanokoji('pajak') + `Pajak selesai, ${kena} user kena, total ${totalPajak.toLocaleString('id-ID')} yen.`);
 }
 
-// AYANOKOJI GAME
-const FB = firebase;
-async function hadyGame(game) {
-  try {
-    const { data: claims } = await axios.get(`${FB}/${game}/claims.json`)
-    if (!claims) return
-
-    for (const [key, claim] of Object.entries(claims)) {
-      await axios.delete(`${FB}/${game}/claims/${key}.json`)
-
-      const { data: tokenData } = await axios.get(`${FB}/${game}/tokens/${claim.token}.json`)
-      if (!tokenData || Date.now() > tokenData.exp) continue
-      await axios.delete(`${FB}/${game}/tokens/${claim.token}.json`)
-
-      const skor = Math.min(Number(claim.skor) || 0, 10000)
-      const user = getData(tokenData.id) || {}
-
-      if (skor > (user[game] || 0)) {
-        setUser(tokenData.id, game, skor)
-      }
-
-      const hadiah = Math.floor(skor / 50)
-      const exp = Math.floor(skor / 10)
-      if (hadiah <= 0 && exp <= 0) continue
-
-      setUser(tokenData.id, "yen", (user.yen || 0) + hadiah)
-      setUser(tokenData.id, "exp", (user.exp || 0) + exp)
-    }
-  } catch (e) {
-    console.log(`Error ${game}:`, e.message)
-  }
-}
-
-setInterval(() => {
-  hadyGame("rps")
-  hadyGame("sdx")
-  hadyGame("chess")
-}, 5000)
 //LOG AYANOKOJI
 console.log(kiyopon);
 console.log(logo.info + `Versi ${version}`);
@@ -555,6 +520,96 @@ const cipa = bodyLog.length > 40 ? bodyLog.slice(0, 40) + "..." : bodyLog;
 const parts = body.slice(awalan.length).trim().split(/ +/);
 const cmd = parts.shift().toLowerCase();
 const args = parts;
+   
+  // AYANOKOJI GAME
+const https = require("https");
+const fb = axios.create({
+  timeout: 15000,
+  httpsAgent: new https.Agent({ keepAlive: true, maxSockets: 10 })
+});
+
+async function fbGet(url, coba = 0) {
+  try {
+    return await fb.get(url)
+  } catch (e) {
+    if (coba >= 2) throw e
+    await new Promise(r => setTimeout(r, 1000 * (coba + 1)))
+    return fbGet(url, coba + 1)
+  }
+}
+
+const FB = firebase;
+const lagiJalan = {};
+const sudahDiproses = new Set();
+
+async function hadyGame(game) {
+  if (lagiJalan[game]) return
+  lagiJalan[game] = true
+
+  try {
+    const { data: claims } = await fbGet(`${FB}/${game}/claims.json`)
+    if (!claims) return
+
+    for (const [key, claim] of Object.entries(claims)) {
+      const tanda = `${game}:${key}`
+      if (sudahDiproses.has(tanda)) continue
+      sudahDiproses.add(tanda)
+
+      await fb.delete(`${FB}/${game}/claims/${key}.json`)
+
+      const resToken = await fb.get(`${FB}/${game}/tokens/${claim.token}.json`, {
+        headers: { "X-Firebase-ETag": "true" }
+      })
+      const tokenData = resToken.data
+      if (!tokenData || Date.now() > tokenData.exp) continue
+
+      try {
+        await fb.delete(`${FB}/${game}/tokens/${claim.token}.json`, {
+          headers: { "if-match": resToken.headers.etag }
+        })
+      } catch (e) {
+        if (e.response?.status === 412) continue
+        throw e
+      }
+
+      const skor = Math.min(Number(claim.skor) || 0, 10000)
+      const user = getData(tokenData.id) || {}
+      const rekorBaru = skor > (user[game] || 0)
+
+      if (rekorBaru) {
+        setUser(tokenData.id, game, skor)
+      }
+
+      const hadiah = Math.floor(skor / 50)
+      const exp = Math.floor(skor / 10)
+
+      if (hadiah > 0) setUser(tokenData.id, "yen", (user.yen || 0) + hadiah)
+      if (exp > 0) setUser(tokenData.id, "exp", (user.exp || 0) + exp)
+
+      const threadID = claim.threadID || tokenData.threadID
+      if (threadID) {
+        const nama = user.nama || user.name || String(tokenData.id).split("@")[0]
+        const text = `*${nama}* menyelesaikan *${game.toUpperCase()}* dengan skor *${skor}* dan mendapatkan *${hadiah} yen* dan *${exp} exp*.`
+        await api.sendMessage(text, threadID)
+      }
+    }
+  } catch (e) {
+    console.log(`Error ${game}:`, e.message)
+  } finally {
+    lagiJalan[game] = false
+  }
+}
+
+if (!global.hadyGameInterval) {
+  global.hadyGameInterval = setInterval(() => {
+    hadyGame("rps")
+    hadyGame("sdx")
+    hadyGame("chess")
+    hadyGame("ttt")
+    hadyGame("sos")
+  }, 5000)
+}
+      
 // CMDS AYANOKOJI
         async function hady_cmd(cmd, api, event) {
             const args = parts;
@@ -594,13 +649,13 @@ const args = parts;
                     data[event.senderID].cmd += 1;
                     simpan();
                     if (!hady.peran || hady.peran == 0) {
-                        return await Ayanokoji({ api, event, args, setUser, getData });
+                        return await Ayanokoji({ api, event, args, setUser, getData, upgit, upkode });
                     }
                     if (hady.peran == 2 && isAdmin) {
-                        return await Ayanokoji({ api, event, args, setUser, getData });
+                        return await Ayanokoji({ api, event, args, setUser, getData, upgit, upkode });
                     }
                     if (hady.peran == 1 && (fitri.includes(event.senderID) || fitriNums.includes(senderNum))) {
-                        return await Ayanokoji({ api, event, args, setUser, getData });
+                        return await Ayanokoji({ api, event, args, setUser, getData, upgit, upkode });
                     }
                     return api.setMessageReaction("🚫", event.messageID);
                 }
