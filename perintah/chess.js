@@ -250,7 +250,7 @@ module.exports = {
         threadID: event.threadID,
         exp: Date.now() + 20 * 60 * 1000
       })
-      api.sendMessage(`*Kiyopon Chess* (20 menit)\n\nBuka untuk main:\n${WEB}chess?token=${token}`, event.threadID, event.messageID)
+      api.sendMessage(`*Kiyopon Chess* (20 menit)\n\nTap bidakmu buat melihat kotak yang bisa dituju, lalu tap kotaknya buat jalan. Tangkap bidak lawan dan skakmat raja Kiyopon buat menang.\n\n${WEB}chess?token=${token}`, event.threadID, event.messageID)
     } catch (e) {
       api.sendMessage("Error: " + e.message, event.threadID, event.messageID)
     }
