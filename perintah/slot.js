@@ -47,7 +47,7 @@ module.exports = {
 
   Ayanokoji: async function ({ api, event, getData, setUser, args }) {
     const senderID = event.senderID;
-    const bet = Math.min(parseInt(args[0]) || 5, 10000);
+    const bet = Math.min(parseInt(args[0]) || 50, 5000);
 
     if (bet <= 0) {
       return api.sendMessage("Taruhan tidak valid.", event.threadID, event.messageID);
