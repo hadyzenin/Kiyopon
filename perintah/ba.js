@@ -121,7 +121,7 @@ module.exports = {
     kuldown: 5,
     peran: 0,
     tutor: "<pull/bulk/inv/sell/wipe/lock/unlock/show>",
-    kategori: "GAME",
+    kategori: "gacha",
     harga: 15
   },
   Ayanokoji: async function ({ api, event, args, getData, setUser }) {
