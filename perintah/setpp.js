@@ -111,7 +111,6 @@ module.exports = {
           const isi = typeof err.response?.data === "string"
             ? err.response.data.slice(0, 300)
             : JSON.stringify(err.response?.data || {}).slice(0, 300)
-          console.log(`[pomf] percobaan ${i + 1} gagal:`, err.response?.status, isi)
           if (err.response?.status === 403) break
           await new Promise(r => setTimeout(r, 2000))
         }
