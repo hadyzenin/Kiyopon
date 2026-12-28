@@ -4,11 +4,11 @@ const path = require('path');
 module.exports = {
   hady: {
     nama: "menu",
-    kategori: "info",
     penulis: "Hady Zen",
     peran: 0,
     kuldown: 10,
-    tutor: "<kosong/perintah>"
+    tutor: "<kosong/perintah>",
+    kategori: "info",
   },
 
   Ayanokoji: async function ({ api, event, args }) {
@@ -58,7 +58,12 @@ module.exports = {
       const description = `Gunakan ${global.Ayanokoji.awalan}*menu <perintah>* untuk informasi lebih lanjut.`;
       let kategoriText = "";
       for (const kategori of Object.keys(commandList).sort()) {
-        kategoriText += `*${kategori.toUpperCase()}*\n${commandList[kategori].join(', ')}\n\n`;
+        const cmds = commandList[kategori];
+        const baris = [];
+        for (let i = 0; i < cmds.length; i += 10) {
+          baris.push(cmds.slice(i, i + 10).join(', '));
+        }
+        kategoriText += `*${kategori.toUpperCase()}*\n${baris.join('\n')}\n\n`;
       }
       const message = `${kategoriText}${description}`;
       return api.sendMessage(message, threadID, messageID);
