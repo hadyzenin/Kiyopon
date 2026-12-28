@@ -144,13 +144,9 @@ async function kirimCanvas(api, event, canvas, nama) {
   finally { setTimeout(() => { try { fs.unlinkSync(tmpPath); } catch {} }, 10000); }
 }
 
-async function loadSafe(url) {
-  try {
-    if (!url) return null;
-    const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
-    if (!res.ok) return null;
-    return await Canvas.loadImage(Buffer.from(await res.arrayBuffer()));
-  } catch { return null; }
+const loadSafe = async (src) => {
+  try { return src ? await Canvas.loadImage(src) : null }
+  catch { return null }
 }
 
 function drawCover(ctx, img, x, y, w, h) {
