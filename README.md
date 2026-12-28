@@ -17,12 +17,20 @@ Tiktok: https://www.tiktok.com/@dyzeeeen <br>
 Github: https://github.com/HadyZen <br>
 Github: https://github.com/hadyzenin
 
+
+## DYZEN.JSON
+Untuk mengisi dyzen.json kamu bisa buka link ini <br>
+- aikey: https://console.groq.com/keys
+- gittoken: https://github.com/settings/tokens
+- firebase: https://console.firebase.google.com/
+
+
 ## INFO
 
-Versi nodejs harus v22 <br>
-Login hanya bisa menggunakan kode pairing <br>
-Masukkan nomor dengan format 628XX bukan 08XX atau +628XX <br><br>
-Mentahan perintah 
+- Versi nodejs harus v22 <br>
+- Login hanya bisa menggunakan kode pairing <br>
+- Masukkan nomor dengan format 628 tanpa tanda plus <br>
+Mentahan perintah: 
 ```hady
 module.exports = {
   hady: {
@@ -34,7 +42,7 @@ module.exports = {
     kategori: "info",
     harga: 0
   },
-  Ayanokoji: async function ({ api, event, args, getData, setData }) {
+  Ayanokoji: async function ({ api, event, args, getData, setUser, upgit, upkode }) {
     api.sendMessage("text", event.threadID, event.messageID)
     api.sendImage("image","text", event.threadID, event.messageID)
     api.sendVideo("video", "text", event.threadID, event.messageID)
