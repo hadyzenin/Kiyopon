@@ -11,7 +11,7 @@ const BASE_DIR = path.join(process.cwd(), "hady-zen")
 const CACHE_DIR = path.join(BASE_DIR, "assets", "cache")
 fs.mkdirSync(CACHE_DIR, { recursive: true })
 
-const DEFAULT_BG = "https://pomf2.lain.la/f/5kb9tt5d.png"
+const DEFAULT_BG = "https://raw.githubusercontent.com/hadyzenin/hady-link/main/media/hady3.jpg"
 
 const KULDOWN = { main: 140, top: 80 } 
 if (!global.KiyoponKuldown) global.KiyoponKuldown = new Map()
@@ -24,14 +24,9 @@ function cekKuldown(game, jenis, id) {
   return 0
 }
 
-async function loadSafe(url) {
-  try {
-    if (!url) return null
-    if (Buffer.isBuffer(url)) return await Canvas.loadImage(url)
-    const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } })
-    if (!res.ok) return null
-    return await Canvas.loadImage(Buffer.from(await res.arrayBuffer()))
-  } catch { return null }
+const loadSafe = async (src) => {
+  try { return src ? await Canvas.loadImage(src) : null }
+  catch { return null }
 }
 
 function drawCover(ctx, img, x, y, w, h) {
@@ -252,9 +247,10 @@ module.exports = {
       const token = crypto.randomBytes(16).toString("hex")
       await axios.put(`${FB}/chess/tokens/${token}.json`, {
         id: event.senderID,
+        threadID: event.threadID,
         exp: Date.now() + 20 * 60 * 1000
       })
-      api.sendMessage(`*Kiyopon Chess*\n\n*100* Skor *2* yen\nLink berlaku 20 menit.\nBuka untuk main:\n${WEB}chess?token=${token}`, event.threadID, event.messageID)
+      api.sendMessage(`*Kiyopon Chess* (20 menit)\n\nBuka untuk main:\n${WEB}chess?token=${token}`, event.threadID, event.messageID)
     } catch (e) {
       api.sendMessage("Error: " + e.message, event.threadID, event.messageID)
     }
