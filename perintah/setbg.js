@@ -86,14 +86,18 @@ module.exports = {
         try {
           const form = new FormData();
           form.append("files[]", mentah, {
-            filename: `hady.png`,
+            filename: `hady.${format.ext}`,
             contentType: format.mime
           });
 
           const res = await axios.post("https://pomf.lain.la/upload.php", form, {
             headers: {
               ...form.getHeaders(),
-              "User-Agent": "Mozilla/5.0"
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              "Accept": "application/json, text/plain, */*",
+              "Accept-Language": "id-ID,id;q=0.9,en;q=0.8",
+              "Referer": "https://pomf.lain.la/",
+              "Origin": "https://pomf.lain.la"
             },
             maxContentLength: Infinity,
             maxBodyLength: Infinity,
@@ -104,15 +108,21 @@ module.exports = {
           break
         } catch (err) {
           lastErr = err
-          console.log(`[pomf] percobaan ${i + 1} gagal:`, err.message)
+          const isi = typeof err.response?.data === "string"
+            ? err.response.data.slice(0, 300)
+            : JSON.stringify(err.response?.data || {}).slice(0, 300)
+          if (err.response?.status === 403) break
           await new Promise(r => setTimeout(r, 2000))
         }
       }
 
       const url = data?.files?.[0]?.url
       if (!url) {
+        const isi = typeof lastErr?.response?.data === "string"
+          ? lastErr.response.data.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 200)
+          : (lastErr?.message || JSON.stringify(data).slice(0, 300))
         return api.sendMessage(
-          "Gagal upload foto: " + (lastErr?.message || JSON.stringify(data).slice(0, 300)),
+          "Gagal upload foto: " + isi,
           event.threadID,
           event.messageID
         );
