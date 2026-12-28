@@ -6,7 +6,7 @@ const BASE_DIR = path.join(process.cwd(), "hady-zen");
 const CACHE_DIR = path.join(BASE_DIR, "assets", "cache");
 fs.mkdirSync(CACHE_DIR, { recursive: true });
 
-const DEFAULT_BG = "https://pomf2.lain.la/f/5kb9tt5d.png";
+const DEFAULT_BG = "https://raw.githubusercontent.com/hadyzenin/hady-link/main/media/hady3.jpg";
 
 if (!global.KiyotakaHandlers) global.KiyotakaHandlers = new Map()
 
@@ -80,14 +80,9 @@ function genHard() {
   return { soal, jawab }
 }
 
-async function loadSafe(url) {
-  try {
-    if (!url) return null;
-    if (Buffer.isBuffer(url)) return await Canvas.loadImage(url);
-    const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
-    if (!res.ok) return null;
-    return await Canvas.loadImage(Buffer.from(await res.arrayBuffer()));
-  } catch { return null; }
+const loadSafe = async (src) => {
+  try { return src ? await Canvas.loadImage(src) : null }
+  catch { return null }
 }
 
 function drawCover(ctx, img, x, y, w, h) {
