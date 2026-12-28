@@ -20,14 +20,15 @@ const POS = {
   exp:  { dy: 0.122 },
 };
 
-async function loadSafe(url) {
-  try {
-    if (!url) return null;
-    if (Buffer.isBuffer(url)) return await Canvas.loadImage(url);
-    const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
-    if (!res.ok) return null;
-    return await Canvas.loadImage(Buffer.from(await res.arrayBuffer()));
-  } catch { return null; }
+const loadSafe = async (src) => {
+  try { return src ? await Canvas.loadImage(src) : null }
+  catch { return null }
+}
+
+let templateCache = null
+async function ambilTemplate() {
+  if (!templateCache) templateCache = await loadSafe(TEMPLATE_URL)
+  return templateCache
 }
 
 function ambilWarna(img) {
@@ -198,8 +199,8 @@ module.exports = {
     const exp = data.exp || 0;
     const yen = data.yen || 0;
     const chat = data.chat || 0;
-    const pp = data.pp || "https://pomf2.lain.la/f/3lkn210y.jpg";
-    const bg = data.bg || "https://pomf2.lain.la/f/dd0ge6du.jpg";
+    const pp = data.pp || "https://raw.githubusercontent.com/hadyzenin/hady-link/main/media/hady4.jpg";
+    const bg = data.bg || "https://raw.githubusercontent.com/hadyzenin/hady-link/main/media/hady3.jpg";
     const title = data.title || "Newbie";
     const race = data.race || "Human";
     const maxExp = 100;
@@ -212,7 +213,12 @@ module.exports = {
     const loversData = loversId ? getData(loversId) : null;
     const loversNama = loversData?.nama || (loversId ? String(loversId).split("@")[0] : "Jomblo");
 
-    const template = await loadSafe(TEMPLATE_URL);
+    const [template, background, avatar, bendera] = await Promise.all([
+      ambilTemplate(),
+      loadSafe(bg),
+      loadSafe(pp),
+      loadSafe(`https://flagcdn.com/w160/${flag}.png`)
+    ]);
     if (!template) return api.sendMessage("Template gagal ke-load.", threadID, messageID);
     const W = template.width, H = template.height;
     const X = (p) => p * W, Y = (p) => p * H, F = (p) => p * W;
@@ -222,11 +228,6 @@ module.exports = {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
-    const [background, avatar, bendera] = await Promise.all([
-      loadSafe(bg),
-      loadSafe(pp),
-      loadSafe(`https://flagcdn.com/w160/${flag}.png`)
-    ]);
     const warna = ambilWarna(background);
     const warnaTerang = campurPutih(warna, 0.45);
 
