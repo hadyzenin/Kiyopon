@@ -250,7 +250,7 @@ module.exports = {
         threadID: event.threadID,
         exp: Date.now() + 20 * 60 * 1000
       })
-      api.sendMessage(`*Kiyopon Sdx* (20 menit)\n\nBuka untuk main:\n${WEB}sdx?token=${token}`, event.threadID, event.messageID)
+      api.sendMessage(`*Kiyopon Slidex* (20 menit)\n\nSwipe ke segala arah buat menggeser angka, dua angka yang sama akan menyatu jadi lebih besar. Setiap geseran muncul angka baru, jadi jangan sampai papan penuh.\n\n${WEB}sdx?token=${token}`, event.threadID, event.messageID)
     } catch (e) {
       api.sendMessage("Error: " + e.message, event.threadID, event.messageID)
     }
