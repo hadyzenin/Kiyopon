@@ -19,10 +19,11 @@ Github: https://github.com/hadyzenin
 
 
 ## DYZEN.JSON
-Untuk mengisi dyzen.json kamu bisa buka link ini <br>
+Untuk mengisi dyzen.json kamu bisa buka link ini: <br>
 - aikey: https://console.groq.com/keys
 - gittoken: https://github.com/settings/tokens
 - firebase: https://console.firebase.google.com/
+- game: https://github.com/hadyzenin/hady-kiyopon
 
 
 ## INFO
@@ -30,6 +31,7 @@ Untuk mengisi dyzen.json kamu bisa buka link ini <br>
 - Versi nodejs harus v22 <br>
 - Login hanya bisa menggunakan kode pairing <br>
 - Masukkan nomor dengan format 628 tanpa tanda plus <br>
+- buat isi dyzen.json bagian game deploy dulu project hady-kiyopon di vercel.com lalu masukin link web nya (link di akhiri /) <br><br>
 Mentahan perintah: 
 ```hady
 module.exports = {
