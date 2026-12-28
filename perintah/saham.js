@@ -28,10 +28,10 @@ const COINS = {
   sol: { id: "SOL", name: "Solana", symbol: "SOLUSDT", color: "#9945FF", decimals: 6 },
 };
 const USDT_YEN = 16000;
-const MIN_BUY = 50;
-const MAX_BUY = 10000;
-const MAX_SALDO = 10000;
-const PAJAK_SELL = 0.10;
+const MIN_BUY = 30;
+const MAX_BUY = 5000;
+const MAX_SALDO = 5000;
+const PAJAK_SELL = 0.5;
 
 async function fetchBinance(pathUrl, params) {
   const hosts = [
