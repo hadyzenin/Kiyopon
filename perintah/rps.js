@@ -247,10 +247,11 @@ module.exports = {
       const token = crypto.randomBytes(16).toString("hex")
       await axios.put(`${FB}/rps/tokens/${token}.json`, {
         id: event.senderID,
-        exp: Date.now() + 20 * 60 * 1000,
+        exp: Date.now() + 10 * 60 * 1000,
         threadID: event.threadID
       })
-      api.sendMessage(`*Kiyopon Rps* (20 menit)\n\nBuka untuk main:\n${WEB}rps?token=${token}`, event.threadID, event.messageID)
+        const hady = "Pilih batu, gunting, atau kertas, lalu kalahkan pilihan Kiyopon buat dapat poin. Batu mengalahkan gunting, gunting mengalahkan kertas, kertas mengalahkan batu.";
+      api.sendMessage(`*Kiyopon Rps* (10 menit)\n\n${hady}\n\n${WEB}rps?token=${token}`, event.threadID, event.messageID)
     } catch (e) {
       api.sendMessage("Error: " + e.message, event.threadID, event.messageID)
     }
