@@ -1,3 +1,6 @@
+/* Hady Zen'in */
+/* dibuat oleh Hady with love - Copyright HadyZenin 2026 */
+
 const fs = require("node:fs");
 const path = require("node:path");
 const { Sticker } = require("wa-sticker-formatter");
