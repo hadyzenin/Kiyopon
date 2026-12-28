@@ -1,3 +1,6 @@
+/* Hady Zen'in */
+/* dibuat oleh Hady with love - Copyright HadyZenin 2026 */
+
 const axios = require("axios")
 const { gittoken } = require('../dyzen');
 
