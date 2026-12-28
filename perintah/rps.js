@@ -4,8 +4,8 @@ const Canvas = require("canvas")
 const path = require("node:path")
 const fs = require("node:fs")
 
-const FB = "https://hady-c34e8-default-rtdb.asia-southeast1.firebasedatabase.app"
-const WEB = "https://hady-kiyopon.vercel.app/"
+const FB = global.Ayanokoji.firebase;
+const WEB = global.Ayanokoji.game;
 
 const BASE_DIR = path.join(process.cwd(), "hady-zen")
 const CACHE_DIR = path.join(BASE_DIR, "assets", "cache")
