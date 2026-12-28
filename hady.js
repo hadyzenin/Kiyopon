@@ -54,7 +54,10 @@ const DEFAULT_USER = {
     "skata": 0,
     "mtkez": 0,
     "mtkhard": 0,
-    "kimia": 0
+    "kimia": 0,
+    "rps": 0,
+    "sdx": 0,
+    "chess": 0
 };
 
 function migrateData() {
@@ -91,7 +94,7 @@ function addData(id) {
 function setUser(id, item, value) {
     if (!data[id]) return;
     const stringItem = ["nama", "pp", "bg", "title", "flag", "daily", "race", "lovers"];
-    const numberItem = ["yen", "exp", "level", "chat", "gacha", "rein", "cmd", "streak", "skata", "mtkez", "mtkhard", "kimia"];
+    const numberItem = ["yen", "exp", "level", "chat", "gacha", "rein", "cmd", "streak", "skata", "mtkez", "mtkhard", "kimia", "sdx", "rps", "chess"];
     if (stringItem.includes(item)) {
         data[id][item] = value;
     } else if (numberItem.includes(item)) {
@@ -177,11 +180,16 @@ async function hadyGame(game) {
       await axios.delete(`${FB}/${game}/tokens/${claim.token}.json`)
 
       const skor = Math.min(Number(claim.skor) || 0, 10000)
+      const user = getData(tokenData.id) || {}
+
+      if (skor > (user[game] || 0)) {
+        setUser(tokenData.id, game, skor)
+      }
+
       const hadiah = Math.floor(skor / 50)
       const exp = Math.floor(skor / 10)
       if (hadiah <= 0 && exp <= 0) continue
 
-      const user = getData(tokenData.id) || {}
       setUser(tokenData.id, "yen", (user.yen || 0) + hadiah)
       setUser(tokenData.id, "exp", (user.exp || 0) + exp)
     }
@@ -193,8 +201,8 @@ async function hadyGame(game) {
 setInterval(() => {
   hadyGame("rps")
   hadyGame("sdx")
+  hadyGame("chess")
 }, 5000)
-
 //LOG AYANOKOJI
 console.log(kiyopon);
 console.log(logo.info + `Versi ${version}`);
