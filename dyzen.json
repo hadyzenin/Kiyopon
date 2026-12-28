@@ -3,11 +3,12 @@
   "nama": "Kiyopon",
   "admin": ["121908804755470@lid"],
   "nomorBot": "62",
+  "game": "https://hady-kiyopon.vercel.app/",
+  "gittoken": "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",
   "aikey": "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",
   "firebase": "https://hady-c34e8-default-rtdb.asia-southeast1.firebasedatabase.app/",
   "maintain": false,
   "chatdm": false,
-  "imgbbkey": "f0f59643d6f29a07013b1c096fa56e2e",
   "setting": {
     "selfListen": false,
     "listenEvents": true
