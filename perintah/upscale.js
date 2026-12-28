@@ -84,7 +84,7 @@ module.exports = {
     peran: 0,
     tutor: "<reply foto> [2/4]",
     kategori: "media",
-    harga: "3 - 6"
+    harga: "3 - 10"
   },
   Ayanokoji: async function ({ api, event, args, getData, setUser }) {
     const outPath = path.join(CACHE_DIR, `upscale_${event.senderID}_${Date.now()}.png`)
@@ -100,7 +100,7 @@ module.exports = {
       let scale = parseInt(args?.[0], 10)
       if (scale !== 2 && scale !== 4) scale = 2
 
-      biaya = scale === 4 ? 6 : 3
+      biaya = scale === 4 ? 10 : 3
       const data = getData(event.senderID) || {}
       yenAwal = data.yen || 0
       if (yenAwal < biaya) {
