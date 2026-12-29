@@ -1,4 +1,4 @@
-![ayano](https://raw.githubusercontent.com/hadyzenin/Ayanokoji-Kiyotaka/refs/heads/main/assets/ayanokoji.png) 
+![ayano](https://raw.githubusercontent.com/hadyzenin/hady-link/main/media/hady10.png) 
 
 <h1 align="center">KIYOPON V1 </h1>
 
