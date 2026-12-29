@@ -35,12 +35,12 @@ async function ensureFonts() {
 const FONT_TITLE = `"Poppins", "Nunito", sans-serif`;
 const FONT_SEMI = `"PoppinsSemi", "Poppins", "Nunito", sans-serif`;
 const FONT_BODY = `"Inter", "Nunito", sans-serif`;
-const SCALE = 2;
+const SCALE = 1;
 
 const CONFIG = {
   github: "https://github.com/hadyzenin",
-  packageUrl: "https://raw.githubusercontent.com/hadyzenin/Kiyopon/refs/heads/main/package.json",
   avatarUrl: "https://pomf2.lain.la/f/5yjcfq23.png",
+  diskTotalMB: 1024,
 };
 
 function fitText(ctx, text, maxW) {
@@ -52,8 +52,7 @@ function fitText(ctx, text, maxW) {
 function shortCpu(model) {
   let m = (model || "CPU Tidak Diketahui").replace(/\(R\)|\(TM\)|\(C\)/gi, "").replace(/\s+/g, " ").trim();
   m = m.split("@")[0].trim();
-  m = m.replace("Intel ", "").replace("AMD ", "");
-  return "Intel " + m;
+  return m;
 }
 function shortHost(h) {
   h = String(h || "");
@@ -64,6 +63,9 @@ function fmtAngka(n) {
 }
 
 async function getPing() {
+  try {
+    await axios.get("https://www.google.com/generate_204", { timeout: 5000, maxRedirects: 0, validateStatus: () => true });
+  } catch {}
   const hasil = [];
   for (let i = 0; i < 3; i++) {
     const t0 = Date.now();
@@ -102,21 +104,54 @@ function getTotalPerintah() {
   } catch { return 0; }
 }
 
-async function getVersion() {
-  try {
-    const res = await axios.get(CONFIG.packageUrl, { timeout: 8000 });
-    if (res.data?.version) return res.data.version;
-  } catch {}
+function getVersion() {
   try { return require("../package.json").version; } catch {}
   return "?";
 }
 
-async function getDiskUsage() {
+function getMemInfo() {
   try {
-    const { stdout } = await exec("df -k /");
-    const parts = stdout.split("\n")[1].split(/\s+/).filter(Boolean);
-    return { total: parseInt(parts[1]) * 1024, used: parseInt(parts[2]) * 1024 };
-  } catch { return { total: 1, used: 0 }; }
+    const max = fs.readFileSync("/sys/fs/cgroup/memory.max", "utf8").trim();
+    const cur = parseInt(fs.readFileSync("/sys/fs/cgroup/memory.current", "utf8"), 10);
+    if (max !== "max" && cur > 0) {
+      const total = parseInt(max, 10);
+      return { total, used: cur, free: Math.max(0, total - cur) };
+    }
+  } catch {}
+  try {
+    const total = parseInt(fs.readFileSync("/sys/fs/cgroup/memory/memory.limit_in_bytes", "utf8"), 10);
+    const used = parseInt(fs.readFileSync("/sys/fs/cgroup/memory/memory.usage_in_bytes", "utf8"), 10);
+    if (total > 0 && total < os.totalmem()) return { total, used, free: Math.max(0, total - used) };
+  } catch {}
+  const total = os.totalmem(), free = os.freemem();
+  return { total, used: total - free, free };
+}
+
+async function getCpuPct() {
+  const read = () => {
+    try {
+      const m = fs.readFileSync("/sys/fs/cgroup/cpu.stat", "utf8").match(/usage_usec (\d+)/);
+      return m ? parseInt(m[1], 10) : 0;
+    } catch { return 0; }
+  };
+  let limit = 0.35;
+  try {
+    const [q, p] = fs.readFileSync("/sys/fs/cgroup/cpu.max", "utf8").trim().split(/\s+/);
+    if (q !== "max") limit = parseInt(q, 10) / parseInt(p, 10);
+  } catch {}
+  const a = read();
+  await new Promise(r => setTimeout(r, 500));
+  const b = read();
+  const pct = a && b >= a ? Math.min(100, ((b - a) / 500000 / limit) * 100) : 0;
+  return { pct, limitPct: Math.round(limit * 100) };
+}
+
+async function getDiskUsage() {
+  const total = CONFIG.diskTotalMB * 1024 * 1024;
+  try {
+    const { stdout } = await exec(`du -sb "${process.cwd()}"`, { timeout: 10000 });
+    return { total, used: parseInt(stdout.split(/\s+/)[0], 10) || 0 };
+  } catch { return { total, used: 0 }; }
 }
 
 function prettyBytes(bytes) {
@@ -136,7 +171,6 @@ function uptimeParts(sec) {
 }
 
 async function getBotAvatar() {
-  try { fs.unlinkSync(path.join(CACHE_DIR, "bot_pp_custom.jpg")); } catch {}
   const cached = path.join(CACHE_DIR, "bot_pp_custom_v2.jpg");
   try {
     if (fs.existsSync(cached)) {
@@ -177,7 +211,6 @@ async function makeSistemCanvas(d, avatarImg) {
   const ctx = c.getContext("2d");
   ctx.scale(SCALE, SCALE);
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
   ctx.textBaseline = "middle";
 
   const bg = ctx.createLinearGradient(0, 0, W, H);
@@ -290,7 +323,7 @@ async function makeSistemCanvas(d, avatarImg) {
     ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 14;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = color; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * pct / 100)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * Math.min(100, pct) / 100)); ctx.stroke();
     ctx.lineCap = "butt";
     ctx.fillStyle = "#fff"; ctx.font = `24px ${FONT_TITLE}`; ctx.textAlign = "center";
     ctx.fillText(`${pct.toFixed(0)}%`, cx, cy + 2);
@@ -346,7 +379,7 @@ async function makeSistemCanvas(d, avatarImg) {
   ctx.fillStyle = "#fff"; ctx.font = `17px ${FONT_SEMI}`;
   ctx.fillText(`Node ${d.nodeVersion}`, dx + 32, cy + 292);
 
-  return c.toBuffer("image/png");
+  return c.toBuffer("image/jpeg", { quality: 0.85 });
 }
 
 module.exports = {
@@ -361,14 +394,13 @@ module.exports = {
   Ayanokoji: async function ({ api, event }) {
     try {
       await ensureFonts();
-      const [version, disk, avatarImg, ping] = await Promise.all([getVersion(), getDiskUsage(), getBotAvatar(), getPing()]);
+      const cpu = await getCpuPct();
+      const [disk, avatarImg, ping] = await Promise.all([getDiskUsage(), getBotAvatar(), getPing()]);
+      const version = getVersion();
       const totalPerintah = getTotalPerintah();
-      const totalMem = os.totalmem();
-      const freeMem = os.freemem();
-      const usedMem = totalMem - freeMem;
+      const mem = getMemInfo();
       const cpuRaw = os.cpus()[0]?.model || "CPU Tidak Diketahui";
       const cpuClean = shortCpu(cpuRaw);
-      const cpuSpeed = os.cpus()[0]?.speed ? `${(os.cpus()[0].speed / 1000).toFixed(2)} GHz` : "-";
       const cpuWords = cpuClean.split(" ");
       const mid = Math.ceil(cpuWords.length / 2);
 
@@ -378,32 +410,33 @@ module.exports = {
         uptime: uptimeParts(process.uptime()),
         totalPerintah,
         nodeVersion: process.version,
-        ramUsed: prettyBytes(usedMem),
-        ramTotal: prettyBytes(totalMem),
-        ramFree: prettyBytes(freeMem),
-        ramPct: (usedMem / totalMem) * 100,
+        ramUsed: prettyBytes(mem.used),
+        ramTotal: prettyBytes(mem.total),
+        ramFree: prettyBytes(mem.free),
+        ramPct: mem.total > 0 ? (mem.used / mem.total) * 100 : 0,
         diskUsed: prettyBytes(disk.used),
         diskTotal: prettyBytes(disk.total),
         diskFree: prettyBytes(Math.max(0, disk.total - disk.used)),
         diskPct: disk.total > 0 ? (disk.used / disk.total) * 100 : 0,
         cpuLine1: cpuWords.slice(0, mid).join(" "),
         cpuLine2: cpuWords.slice(mid).join(" "),
-        cpuSpeed,
+        cpuSpeed: os.cpus()[0]?.speed ? `${(os.cpus()[0].speed / 1000).toFixed(2)} GHz` : "-",
         cores: os.cpus().length,
         osName: os.type(),
         osRelease: os.release(),
         arch: os.arch(),
         hostname: os.hostname(),
         load1m: os.loadavg()[0] || 0,
-        loadPct: Math.min(100, ((os.loadavg()[0] || 0) / Math.max(1, os.cpus().length)) * 100),
+        loadPct: cpu.pct,
       };
 
       const buf = await makeSistemCanvas(data, avatarImg);
-      const tmp = path.join(CACHE_DIR, `sistem_${event.senderID}_${Date.now()}.png`);
+      const tmp = path.join(CACHE_DIR, `sistem_${event.senderID}_${Date.now()}.jpg`);
       fs.writeFileSync(tmp, buf);
       try { await api.sendMessage({ image: { url: tmp } }, event.threadID, event.messageID); }
       finally { setTimeout(() => { try { fs.unlinkSync(tmp); } catch {} }, 10000); }
-    } catch {
+    } catch (e) {
+      console.error(e);
       api.sendMessage("Gagal mengambil info sistem, coba lagi sebentar.", event.threadID, event.messageID);
     }
   }
