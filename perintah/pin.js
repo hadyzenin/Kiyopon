@@ -163,6 +163,7 @@ async function cariBaru(api, event, query, getData, setUser) {
     }
 
     const caption = `Balas foto ini, ketik *1 - ${fotos.length}* buat ambil fotonya\nBerlaku *1 menit*, balas 1x langsung hangus.`
+    api.setMessageReaction("✅️", event.messageID);
     const info = await api.sendImage(canvas, caption, event.threadID, event.messageID)
     const msgID = info?.key?.id
     if (!msgID) return
@@ -222,6 +223,7 @@ module.exports = {
     if (!query) {
       return api.sendMessage("Isi yang mau dicari, contoh *.pin kucing*", event.threadID, event.messageID)
     }
+    api.setMessageReaction("⌛️", event.messageID);
     return await cariBaru(api, event, query, getData, setUser)
   }
 }
