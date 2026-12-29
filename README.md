@@ -79,6 +79,9 @@ https://wispbyte.com/
 ```katabump
 https://katabump.com/en
 ```
+```agni
+https://panel.agnibot.in/
+```
 ```bot hosting 
 https://bot-hosting.net/?aff=1386352043207430254
 ```
