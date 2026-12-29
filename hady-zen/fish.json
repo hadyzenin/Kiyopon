@@ -1,0 +1,506 @@
+{
+  "121908804755470@lid": {
+    "bait": 9864,
+    "rod": 1,
+    "inv": {
+      "Ikan Mas|1": {
+        "id": 2,
+        "nama": "Ikan Mas",
+        "bintang": 1,
+        "jumlah": 6,
+        "totalBerat": 3.5,
+        "totalHarga": 10
+      },
+      "Baung|2": {
+        "id": 34,
+        "nama": "Baung",
+        "bintang": 2,
+        "jumlah": 3,
+        "totalBerat": 3.2,
+        "totalHarga": 17
+      },
+      "Sidat|2": {
+        "id": 36,
+        "nama": "Sidat",
+        "bintang": 2,
+        "jumlah": 3,
+        "totalBerat": 3,
+        "totalHarga": 15
+      },
+      "Tawes|2": {
+        "id": 11,
+        "nama": "Tawes",
+        "bintang": 2,
+        "jumlah": 2,
+        "totalBerat": 1.6,
+        "totalHarga": 8
+      },
+      "Keting|1": {
+        "id": 33,
+        "nama": "Keting",
+        "bintang": 1,
+        "jumlah": 5,
+        "totalBerat": 2,
+        "totalHarga": 7
+      },
+      "Lele|1": {
+        "id": 3,
+        "nama": "Lele",
+        "bintang": 1,
+        "jumlah": 7,
+        "totalBerat": 3.7,
+        "totalHarga": 12
+      },
+      "Ikan Kecil|1": {
+        "id": 1,
+        "nama": "Ikan Kecil",
+        "bintang": 1,
+        "jumlah": 4,
+        "totalBerat": 1.2,
+        "totalHarga": 4
+      },
+      "Mujair|1": {
+        "id": 4,
+        "nama": "Mujair",
+        "bintang": 1,
+        "jumlah": 7,
+        "totalBerat": 4.3,
+        "totalHarga": 13
+      },
+      "Betok|1": {
+        "id": 31,
+        "nama": "Betok",
+        "bintang": 1,
+        "jumlah": 7,
+        "totalBerat": 1.8,
+        "totalHarga": 7
+      },
+      "Patin|2": {
+        "id": 9,
+        "nama": "Patin",
+        "bintang": 2,
+        "jumlah": 4,
+        "totalBerat": 5.7,
+        "totalHarga": 29
+      },
+      "Gabus|1": {
+        "id": 32,
+        "nama": "Gabus",
+        "bintang": 1,
+        "jumlah": 6,
+        "totalBerat": 4.9,
+        "totalHarga": 15
+      },
+      "Bawal|2": {
+        "id": 10,
+        "nama": "Bawal",
+        "bintang": 2,
+        "jumlah": 3,
+        "totalBerat": 3.1,
+        "totalHarga": 16
+      },
+      "Sepat|1": {
+        "id": 5,
+        "nama": "Sepat",
+        "bintang": 1,
+        "jumlah": 2,
+        "totalBerat": 0.8,
+        "totalHarga": 2
+      },
+      "Salmon|3": {
+        "id": 15,
+        "nama": "Salmon",
+        "bintang": 3,
+        "jumlah": 1,
+        "totalBerat": 4.7,
+        "totalHarga": 47
+      },
+      "Wader|1": {
+        "id": 6,
+        "nama": "Wader",
+        "bintang": 1,
+        "jumlah": 4,
+        "totalBerat": 0.9,
+        "totalHarga": 4
+      },
+      "Ekor Kuning|3": {
+        "id": 38,
+        "nama": "Ekor Kuning",
+        "bintang": 3,
+        "jumlah": 1,
+        "totalBerat": 2.3,
+        "totalHarga": 23
+      },
+      "Nila|2": {
+        "id": 7,
+        "nama": "Nila",
+        "bintang": 2,
+        "jumlah": 2,
+        "totalBerat": 2.4,
+        "totalHarga": 13
+      },
+      "Jelawat|2": {
+        "id": 35,
+        "nama": "Jelawat",
+        "bintang": 2,
+        "jumlah": 2,
+        "totalBerat": 2,
+        "totalHarga": 10
+      },
+      "Baronang|3": {
+        "id": 17,
+        "nama": "Baronang",
+        "bintang": 3,
+        "jumlah": 1,
+        "totalBerat": 1.1,
+        "totalHarga": 11
+      },
+      "Kerapu|3": {
+        "id": 16,
+        "nama": "Kerapu",
+        "bintang": 3,
+        "jumlah": 1,
+        "totalBerat": 2.5,
+        "totalHarga": 25
+      },
+      "Gurame|2": {
+        "id": 8,
+        "nama": "Gurame",
+        "bintang": 2,
+        "jumlah": 2,
+        "totalBerat": 1.8,
+        "totalHarga": 10
+      },
+      "Kakap|3": {
+        "id": 13,
+        "nama": "Kakap",
+        "bintang": 3,
+        "jumlah": 1,
+        "totalBerat": 3,
+        "totalHarga": 30
+      },
+      "Kembung|2": {
+        "id": 12,
+        "nama": "Kembung",
+        "bintang": 2,
+        "jumlah": 1,
+        "totalBerat": 0.4,
+        "totalHarga": 2
+      }
+    },
+    "caught": 567,
+    "earned": 2226,
+    "best": {
+      "nama": "Tuna",
+      "bintang": 3,
+      "berat": 5
+    },
+    "capacity": 100,
+    "level": 13,
+    "exp": 147
+  },
+  "148241249230852@lid": {
+    "bait": 1784,
+    "rod": 2,
+    "inv": {
+      "Kakap Merah|3": {
+        "id": 37,
+        "nama": "Kakap Merah",
+        "bintang": 3,
+        "jumlah": 3,
+        "totalBerat": 14,
+        "totalHarga": 140
+      },
+      "Kerapu|3": {
+        "id": 16,
+        "nama": "Kerapu",
+        "bintang": 3,
+        "jumlah": 3,
+        "totalBerat": 15.6,
+        "totalHarga": 156
+      },
+      "Salmon|3": {
+        "id": 15,
+        "nama": "Salmon",
+        "bintang": 3,
+        "jumlah": 5,
+        "totalBerat": 27.9,
+        "totalHarga": 279
+      },
+      "Kakap|3": {
+        "id": 13,
+        "nama": "Kakap",
+        "bintang": 3,
+        "jumlah": 2,
+        "totalBerat": 5.2,
+        "totalHarga": 52
+      },
+      "Tongkol|3": {
+        "id": 18,
+        "nama": "Tongkol",
+        "bintang": 3,
+        "jumlah": 3,
+        "totalBerat": 9,
+        "totalHarga": 90
+      },
+      "Tuna|3": {
+        "id": 14,
+        "nama": "Tuna",
+        "bintang": 3,
+        "jumlah": 2,
+        "totalBerat": 13.9,
+        "totalHarga": 139
+      },
+      "Baronang|3": {
+        "id": 17,
+        "nama": "Baronang",
+        "bintang": 3,
+        "jumlah": 1,
+        "totalBerat": 1,
+        "totalHarga": 10
+      }
+    },
+    "caught": 966,
+    "earned": 3769,
+    "best": {
+      "nama": "Tuna",
+      "bintang": 3,
+      "berat": 7.4
+    },
+    "capacity": 100,
+    "level": 17,
+    "exp": 263
+  },
+  "59906220638356@lid": {
+    "bait": 460,
+    "rod": 1,
+    "inv": {
+      "Jelawat|2": {
+        "id": 35,
+        "nama": "Jelawat",
+        "bintang": 2,
+        "jumlah": 1,
+        "totalBerat": 0.5,
+        "totalHarga": 3
+      },
+      "Lele|1": {
+        "id": 3,
+        "nama": "Lele",
+        "bintang": 1,
+        "jumlah": 2,
+        "totalBerat": 1.5,
+        "totalHarga": 5
+      },
+      "Tawes|2": {
+        "id": 11,
+        "nama": "Tawes",
+        "bintang": 2,
+        "jumlah": 1,
+        "totalBerat": 0.5,
+        "totalHarga": 3
+      },
+      "Sepat|1": {
+        "id": 5,
+        "nama": "Sepat",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.4,
+        "totalHarga": 1
+      },
+      "Keting|1": {
+        "id": 33,
+        "nama": "Keting",
+        "bintang": 1,
+        "jumlah": 2,
+        "totalBerat": 0.8,
+        "totalHarga": 3
+      },
+      "Wader|1": {
+        "id": 6,
+        "nama": "Wader",
+        "bintang": 1,
+        "jumlah": 3,
+        "totalBerat": 0.7,
+        "totalHarga": 3
+      },
+      "Ikan Mas|1": {
+        "id": 2,
+        "nama": "Ikan Mas",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 1,
+        "totalHarga": 3
+      },
+      "Gabus|1": {
+        "id": 32,
+        "nama": "Gabus",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.8,
+        "totalHarga": 2
+      },
+      "Gurame|2": {
+        "id": 8,
+        "nama": "Gurame",
+        "bintang": 2,
+        "jumlah": 1,
+        "totalBerat": 0.8,
+        "totalHarga": 4
+      },
+      "Mujair|1": {
+        "id": 4,
+        "nama": "Mujair",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.7,
+        "totalHarga": 2
+      },
+      "Ikan Kecil|1": {
+        "id": 1,
+        "nama": "Ikan Kecil",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.2,
+        "totalHarga": 1
+      }
+    },
+    "caught": 488,
+    "earned": 1902,
+    "best": {
+      "nama": "Tuna",
+      "bintang": 3,
+      "berat": 4.9
+    },
+    "capacity": 70,
+    "level": 12,
+    "exp": 73
+  },
+  "218726293094485@lid": {
+    "bait": 0,
+    "rod": 0,
+    "inv": {
+      "Wader|1": {
+        "id": 6,
+        "nama": "Wader",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.3,
+        "totalHarga": 1
+      },
+      "Betok|1": {
+        "id": 31,
+        "nama": "Betok",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.1,
+        "totalHarga": 1
+      }
+    },
+    "caught": 2,
+    "earned": 0,
+    "best": {
+      "nama": "Wader",
+      "bintang": 1,
+      "berat": 0.3
+    },
+    "capacity": 15,
+    "level": 1,
+    "exp": 14
+  },
+  "51604568989800@lid": {
+    "bait": 78,
+    "rod": 0,
+    "inv": {
+      "Ikan Kecil|1": {
+        "id": 1,
+        "nama": "Ikan Kecil",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.5,
+        "totalHarga": 2
+      },
+      "Ikan Mas|1": {
+        "id": 2,
+        "nama": "Ikan Mas",
+        "bintang": 1,
+        "jumlah": 4,
+        "totalBerat": 2.4,
+        "totalHarga": 8
+      },
+      "Lele|1": {
+        "id": 3,
+        "nama": "Lele",
+        "bintang": 1,
+        "jumlah": 2,
+        "totalBerat": 1.4,
+        "totalHarga": 5
+      },
+      "Keting|1": {
+        "id": 33,
+        "nama": "Keting",
+        "bintang": 1,
+        "jumlah": 2,
+        "totalBerat": 0.9,
+        "totalHarga": 3
+      },
+      "Mujair|1": {
+        "id": 4,
+        "nama": "Mujair",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.8,
+        "totalHarga": 2
+      },
+      "Gabus|1": {
+        "id": 32,
+        "nama": "Gabus",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.6,
+        "totalHarga": 2
+      },
+      "Betok|1": {
+        "id": 31,
+        "nama": "Betok",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.2,
+        "totalHarga": 1
+      },
+      "Patin|2": {
+        "id": 9,
+        "nama": "Patin",
+        "bintang": 2,
+        "jumlah": 1,
+        "totalBerat": 1.2,
+        "totalHarga": 6
+      },
+      "Sepat|1": {
+        "id": 5,
+        "nama": "Sepat",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.1,
+        "totalHarga": 1
+      },
+      "Bawal|2": {
+        "id": 10,
+        "nama": "Bawal",
+        "bintang": 2,
+        "jumlah": 1,
+        "totalBerat": 0.7,
+        "totalHarga": 4
+      }
+    },
+    "caught": 15,
+    "earned": 0,
+    "best": {
+      "nama": "Patin",
+      "bintang": 2,
+      "berat": 1.2
+    },
+    "capacity": 15,
+    "level": 2,
+    "exp": 11
+  }
+}
