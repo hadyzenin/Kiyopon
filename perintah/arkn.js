@@ -16,7 +16,7 @@ for (const [f, fam] of [["Nunito-ExtraBold.ttf","Nunito"],["Fredoka-Bold.ttf","F
   try { const p = path.join(ASSETS_DIR, f); if (fs.existsSync(p)) registerFont(p, { family: fam }); } catch {}
 }
 
-const CONFIG = { hargaPull: 15 };
+const CONFIG = { hargaPull: 12 };
 const KARTU_URL = "https://raw.githubusercontent.com/MaskStarmoon/BOT-DATA-GACHA/refs/heads/main/gacha/arkn-all-data.json";
 const LOGO_URL = "https://pomf2.lain.la/f/b5dsjj68.png";
 let KARTU = [], KARTU_TIME = 0, TOTAL_W = 0, loadingKartu = null;
@@ -409,6 +409,6 @@ module.exports = {
       return reply(msg);
     }
 
-    return reply(`*ARKNIGHTS*\n\nHarga pull: 15 yen\nBulk (maks 10): 15 yen x jumlah\nHarga jual: sesuai harga tiap kartu\n\nPerintah:\n,arkn pull - Tarik 1 kartu\n,arkn bulk [1-10] - Tarik banyak kartu, cuma text\n,arkn inv [page] - Lihat inventaris\n,arkn show <id> - Pamer kartu\n,arkn sell <id>, <id> - Jual kartu\n,arkn wipe <tier> - Jual semua kartu di tier itu\n,arkn lock <id>, <id> - Kunci kartu agar tidak ke jual\n,arkn unlock <id>, <id> - Buka kunci kartu biar bisa jual`);
+    return reply(`*ARKNIGHTS*\n\nHarga pull: 12 yen\nBulk (maks 10): 15 yen x jumlah\nHarga jual: sesuai harga tiap kartu\n\nPerintah:\n,arkn pull - Tarik 1 kartu\n,arkn bulk [1-10] - Tarik banyak kartu, cuma text\n,arkn inv [page] - Lihat inventaris\n,arkn show <id> - Pamer kartu\n,arkn sell <id>, <id> - Jual kartu\n,arkn wipe <tier> - Jual semua kartu di tier itu\n,arkn lock <id>, <id> - Kunci kartu agar tidak ke jual\n,arkn unlock <id>, <id> - Buka kunci kartu biar bisa jual`);
   }
 };
