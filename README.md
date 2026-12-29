@@ -73,9 +73,12 @@ module.exports = {
 ## HOSTING 
 
 Rekomendasi hosting gratis 24/7
-```bot hosting 
-https://bot-hosting.net/?aff=1386352043207430254
+```wipsbyte 
+https://wispbyte.com/
 ```
 ```katabump
 https://katabump.com/en
+```
+```bot hosting 
+https://bot-hosting.net/?aff=1386352043207430254
 ```
