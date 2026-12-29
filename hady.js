@@ -514,9 +514,8 @@ const isAdmin = admin.includes(senderNum)
             }
         }
 
-const bodyLog = body.replace(/\s+/g, " ").trim();
-const cipa = bodyLog.length > 40 ? bodyLog.slice(0, 40) + "..." : bodyLog;
-        if (!body.startsWith(awalan)) return console.log(logo.chat + `${event.senderID}: ${cipa}`);
+
+if (!body.startsWith(awalan)) return;
 const parts = body.slice(awalan.length).trim().split(/ +/);
 const cmd = parts.shift().toLowerCase();
 const args = parts;
@@ -607,7 +606,7 @@ if (!global.hadyGameInterval) {
     hadyGame("chess")
     hadyGame("ttt")
     hadyGame("sos")
-  }, 5000)
+  }, 4000)
 }
       
 // CMDS AYANOKOJI
@@ -657,7 +656,7 @@ if (!global.hadyGameInterval) {
                     if (hady.peran == 1 && (fitri.includes(event.senderID) || fitriNums.includes(senderNum))) {
                         return await Ayanokoji({ api, event, args, setUser, getData, upgit, upkode });
                     }
-                    return api.setMessageReaction("🚫", event.messageID);
+                    return api.setMessageReaction("🦔", event.messageID);
                 }
                 if (!ditemukan) {
                     const mirip = saran(cmd, listCmd);
