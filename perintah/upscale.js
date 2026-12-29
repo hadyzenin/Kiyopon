@@ -109,7 +109,7 @@ module.exports = {
       setUser(event.senderID, "yen", yenAwal - biaya)
       sudahBayar = true
 
-      await api.sendMessage("Lagi diproses, tunggu bentar...", event.threadID, event.messageID)
+      await api.setMessageReaction("⌛️", event.messageID);
 
       const format = deteksiFormat(mentah) || { ext: "jpg", mime: "image/jpeg" }
       const formData = new FormData()
@@ -162,6 +162,7 @@ module.exports = {
       }
 
       fs.writeFileSync(outPath, hasilBuffer)
+      await api.setMessageReaction("✅️", event.messageID);
       await api.sendMessage({ image: { url: outPath } }, event.threadID, event.messageID)
     } catch (e) {
       if (sudahBayar) setUser(event.senderID, "yen", yenAwal)
