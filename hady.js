@@ -1,6 +1,11 @@
 /* Hady Zen'in */
 /* dibuat oleh Hady with love - Copyright HadyZenin 2026 */
 
+try {
+  require("node:v8").setFlagsFromString("--expose-gc");
+  global.gc = require("node:vm").runInNewContext("gc");
+} catch {}
+
 const express = require('express');
 const app = express();
 const { logo, ayanokoji } = require('./hady-zen/log');
@@ -220,11 +225,16 @@ async function hadyBot() {
 
 // API AYANOKOJI 
 let event_global = null;
+const eventMap = new Map();
+function getQuoted(messageID) {
+    const e = eventMap.get(messageID);
+    return e ? { key: e.key, message: e.message } : undefined;
+}
 const api = {
     sendMessage: async (teks, threadID, messageID) => {
-        const quotedMsg = event_global && event_global.messageID === messageID ? event_global : null;
         const options = {};
-        if (quotedMsg) options.quoted = { key: quotedMsg.key, message: quotedMsg.message };
+        const quoted = getQuoted(messageID);
+        if (quoted) options.quoted = quoted;
         if (typeof teks === 'object') return await sock.sendMessage(threadID, teks, options);
         return await sock.sendMessage(threadID, { text: teks }, options);
     },
@@ -237,10 +247,7 @@ const api = {
     if (typeof caption !== 'string') {
         caption = "";
     }
-    let quoted = undefined;
-    if (threadID && !threadID.endsWith('@lid') && event_global && event_global.messageID === messageID) {
-        quoted = { key: event_global.key, message: event_global.message };
-    }
+    const quoted = getQuoted(messageID);
     let data = bufferOrPath;
     if (typeof bufferOrPath === 'string' && bufferOrPath.startsWith('http')) {
         const res = await fetch(bufferOrPath);
@@ -259,10 +266,7 @@ sendVideo: async (bufferOrPath, caption, threadID, messageID) => {
         caption = "";
     }
     if (typeof caption !== 'string') caption = "";
-    let quoted = undefined;
-    if (threadID && !threadID.endsWith('@lid') && event_global && event_global.messageID === messageID) {
-        quoted = { key: event_global.key, message: event_global.message };
-    }
+    const quoted = getQuoted(messageID);
     let data = bufferOrPath;
     if (typeof bufferOrPath === 'string' && bufferOrPath.startsWith('http')) {
         const res = await fetch(bufferOrPath);
@@ -273,7 +277,7 @@ sendVideo: async (bufferOrPath, caption, threadID, messageID) => {
     return await sock.sendMessage(threadID, content, { quoted });
 },
     sendAudio: async (bufferOrPath, threadID, messageID, ptt = false) => {
-        const quoted = event_global && event_global.messageID === messageID ? { key: event_global.key, message: event_global.message } : undefined;
+        const quoted = getQuoted(messageID);
         let data = bufferOrPath;
         if (typeof bufferOrPath === 'string' && bufferOrPath.startsWith('http')) {
             const res = await fetch(bufferOrPath);
@@ -282,7 +286,7 @@ sendVideo: async (bufferOrPath, caption, threadID, messageID) => {
         return await sock.sendMessage(threadID, { audio: data, mimetype: 'audio/mp4', ptt: ptt }, { quoted });
     },
     sendDocument: async (bufferOrPath, fileName, mimetype, threadID, messageID) => {
-        const quoted = event_global && event_global.messageID === messageID ? { key: event_global.key, message: event_global.message } : undefined;
+        const quoted = getQuoted(messageID);
         let data = bufferOrPath;
         if (typeof bufferOrPath === 'string' && bufferOrPath.startsWith('http')) {
             const res = await fetch(bufferOrPath);
@@ -291,7 +295,7 @@ sendVideo: async (bufferOrPath, caption, threadID, messageID) => {
         return await sock.sendMessage(threadID, { document: data, fileName: fileName || "file", mimetype: mimetype || "application/pdf" }, { quoted });
     },
 sendSticker: async (bufferOrPath, threadID, messageID, isVideo = false) => {
-    const quoted = event_global && event_global.messageID === messageID ? { key: event_global.key, message: event_global.message } : undefined;
+    const quoted = getQuoted(messageID);
     let stickerBuffer = bufferOrPath;
     try {
         if (typeof bufferOrPath === 'string' && bufferOrPath.startsWith('http')) {
@@ -431,6 +435,8 @@ async function downloadMedia(msg) {
             if (event.media) event.attachments.push(event.media);
         }
         event_global = event;
+        eventMap.set(event.messageID, event);
+        setTimeout(() => eventMap.delete(event.messageID), 5 * 60 * 1000);
         
 // YEN AND LV UP
         addData(event.senderID);
@@ -513,7 +519,6 @@ const isAdmin = admin.includes(senderNum)
                 }
             }
         }
-
 
 if (!body.startsWith(awalan)) return;
 const parts = body.slice(awalan.length).trim().split(/ +/);
@@ -620,10 +625,18 @@ if (!global.hadyGameInterval) {
                 const files = fs.readdirSync(path.join(__dirname, "perintah"));
                 const listCmd = [];
                 let ditemukan = false;
+                if (!global.__cmdCache) global.__cmdCache = new Map();
                 for (const file of files) {
                     if (!file.endsWith(".js")) continue;
-                    delete require.cache[require.resolve(path.join(__dirname, "perintah", file))];
-                    const { hady, Ayanokoji } = require(path.join(__dirname, "perintah", file));
+                    const fullPath = path.join(__dirname, "perintah", file);
+                    const mtime = fs.statSync(fullPath).mtimeMs;
+                    let cached = global.__cmdCache.get(file);
+                    if (!cached || cached.mtime !== mtime) {
+                        delete require.cache[require.resolve(fullPath)];
+                        cached = { mtime, mod: require(fullPath) };
+                        global.__cmdCache.set(file, cached);
+                    }
+                    const { hady, Ayanokoji } = cached.mod;
                     if (hady?.nama) listCmd.push(hady.nama);
                     if (!hady || hady.nama !== cmd || typeof Ayanokoji !== "function") continue;
                     ditemukan = true;
@@ -671,6 +684,17 @@ if (!global.hadyGameInterval) {
     isReconnecting = false;
 }
 hadyBot();
+
+setInterval(async () => {
+  if (global.gc) {
+    global.gc();
+    await new Promise(r => setTimeout(r, 300));
+    global.gc();
+  }
+  const m = process.memoryUsage();
+  const mb = n => Math.round(n / 1024 / 1024);
+  console.log(`[RAM] gc ${typeof global.gc} | rss ${mb(m.rss)} MB | heap ${mb(m.heapUsed)}/${mb(m.heapTotal)} MB | external ${mb(m.external)} MB | buffers ${mb(m.arrayBuffers)} MB`);
+}, 15000);
 
 //WEBVIEW AYANOKOJI 
 app.get('/', (req, res) => {
