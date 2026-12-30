@@ -1,3 +1,4 @@
+
 const path = require("node:path")
 const fs = require("node:fs")
 const axios = require("axios")
@@ -162,7 +163,6 @@ module.exports = {
       }
 
       fs.writeFileSync(outPath, hasilBuffer)
-      await api.setMessageReaction("✅️", event.messageID);
       await api.sendMessage({ image: { url: outPath } }, event.threadID, event.messageID)
     } catch (e) {
       if (sudahBayar) setUser(event.senderID, "yen", yenAwal)
