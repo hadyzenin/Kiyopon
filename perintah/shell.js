@@ -7,7 +7,7 @@ module.exports = {
     peran: 2,
     penulis: "Hady Zen",
     tutor: "<kode>",
-    kategori: "alat"
+    kategori: "admin"
   },
 
   Ayanokoji: async function ({ api, event, args }) {
