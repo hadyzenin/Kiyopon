@@ -60,7 +60,7 @@ async function backupFile(rel) {
   return { rel, status: `${(buffer.length / 1024).toFixed(1)} KB` };
 }
 module.exports = {
-  hady: { nama: "backup", penulis: "Hady Zen", kuldown: 10, peran: 2, tutor: "[file/folder]", kategori: "owner", harga: 0 },
+  hady: { nama: "backup", penulis: "Hady Zen", kuldown: 10, peran: 2, tutor: "[file/folder]", kategori: "admin", harga: 0 },
   Ayanokoji: async function ({ api, event, args }) {
     if (!global.Ayanokoji?.gittoken) return api.sendMessage("gittoken belum diset di global.Ayanokoji.", event.threadID, event.messageID);
     const input = (args?.join(" ") || event.body?.split(/\s+/).slice(1).join(" ") || "").trim().replace(/\/$/, "");
@@ -87,6 +87,6 @@ module.exports = {
       }
       await new Promise(r => setTimeout(r, 300));
     }
-    return api.sendMessage(`Backup ke github.com/${GITHUB_OWNER}/${GITHUB_REPO}\n\n${hasil.join("\n")}`, event.threadID, event.messageID);
+    return api.sendMessage(`Berhasil backup\n\n${hasil.join("\n")}`, event.threadID, event.messageID);
   },
 };
