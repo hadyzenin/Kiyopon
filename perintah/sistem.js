@@ -40,7 +40,7 @@ const SCALE = 1;
 const CONFIG = {
   github: "https://github.com/hadyzenin",
   avatarUrl: "https://pomf2.lain.la/f/5yjcfq23.png",
-  diskTotalMB: 1024,
+  diskTotalMB: 2048, // Agni free: 2 GB
 };
 
 function fitText(ctx, text, maxW) {
@@ -110,6 +110,7 @@ function getVersion() {
 }
 
 function getMemInfo() {
+  // Agni free: 512 MB, kebaca dari cgroup
   try {
     const max = fs.readFileSync("/sys/fs/cgroup/memory.max", "utf8").trim();
     const cur = parseInt(fs.readFileSync("/sys/fs/cgroup/memory.current", "utf8"), 10);
@@ -123,8 +124,9 @@ function getMemInfo() {
     const used = parseInt(fs.readFileSync("/sys/fs/cgroup/memory/memory.usage_in_bytes", "utf8"), 10);
     if (total > 0 && total < os.totalmem()) return { total, used, free: Math.max(0, total - used) };
   } catch {}
-  const total = os.totalmem(), free = os.freemem();
-  return { total, used: total - free, free };
+  const total = 512 * 1024 * 1024; // fallback spek Agni free
+  const used = process.memoryUsage().rss;
+  return { total, used, free: Math.max(0, total - used) };
 }
 
 async function getCpuPct() {
@@ -134,16 +136,16 @@ async function getCpuPct() {
       return m ? parseInt(m[1], 10) : 0;
     } catch { return 0; }
   };
-  let limit = 0.35;
+  let limit = 1; // Agni free: 1 core full
   try {
     const [q, p] = fs.readFileSync("/sys/fs/cgroup/cpu.max", "utf8").trim().split(/\s+/);
     if (q !== "max") limit = parseInt(q, 10) / parseInt(p, 10);
   } catch {}
   const a = read();
-  await new Promise(r => setTimeout(r, 500));
+  await new Promise(r => setTimeout(r, 1000));
   const b = read();
-  const pct = a && b >= a ? Math.min(100, ((b - a) / 500000 / limit) * 100) : 0;
-  return { pct, limitPct: Math.round(limit * 100) };
+  const pct = a && b >= a ? Math.min(100, ((b - a) / 1000000 / limit) * 100) : 0;
+  return { pct, limit, limitPct: Math.round(limit * 100) };
 }
 
 async function getDiskUsage() {
@@ -361,7 +363,7 @@ async function makeSistemCanvas(d, avatarImg) {
   ctx.fillText(fitText(ctx, d.cpuLine1, cpuW), RX + 140, cy + 138);
   ctx.fillText(fitText(ctx, d.cpuLine2, cpuW), RX + 140, cy + 164);
   ctx.fillStyle = "#8AA3C0"; ctx.font = `15px ${FONT_BODY}`;
-  ctx.fillText(`Kecepatan ${d.cpuSpeed}`, RX + 32, cy + 232);
+  ctx.fillText(`Pemakaian ${d.cpuPct.toFixed(1)}% dari ${d.cpuLimitPct}%`, RX + 32, cy + 232);
   ctx.fillStyle = "#00D26A"; ctx.font = `17px ${FONT_SEMI}`;
   ctx.fillText("ONLINE  •  STABIL", RX + 32, cy + 264);
 
@@ -369,13 +371,13 @@ async function makeSistemCanvas(d, avatarImg) {
   ctx.fillStyle = "#fff"; ctx.font = `17px ${FONT_SEMI}`;
   ctx.fillText(fitText(ctx, d.osRelease, cw - 64), dx + 32, cy + 130);
   ctx.fillStyle = "#8AA3C0"; ctx.font = `15px ${FONT_BODY}`;
-  ctx.fillText(`Arsitektur: ${d.arch}  •  Host: ${shortHost(d.hostname)}`, dx + 32, cy + 164);
+  ctx.fillText(`Arsitektur: ${d.arch}  •  Host: Agni`, dx + 32, cy + 164);
   ctx.fillStyle = "rgba(255,255,255,.10)";
   ctx.beginPath(); ctx.roundRect(dx + 32, cy + 210, cw - 64, 14, 7); ctx.fill();
   ctx.fillStyle = "#9945FF";
   ctx.beginPath(); ctx.roundRect(dx + 32, cy + 210, (cw - 64) * Math.min(1, d.loadPct / 100), 14, 7); ctx.fill();
   ctx.fillStyle = "#8AA3C0"; ctx.font = `15px ${FONT_BODY}`;
-  ctx.fillText(`Beban 1 menit: ${d.load1m.toFixed(2)}`, dx + 32, cy + 252);
+  ctx.fillText(`Beban CPU: ${d.loadPct.toFixed(1)}%`, dx + 32, cy + 252);
   ctx.fillStyle = "#fff"; ctx.font = `17px ${FONT_SEMI}`;
   ctx.fillText(`Node ${d.nodeVersion}`, dx + 32, cy + 292);
 
@@ -420,13 +422,13 @@ module.exports = {
         diskPct: disk.total > 0 ? (disk.used / disk.total) * 100 : 0,
         cpuLine1: cpuWords.slice(0, mid).join(" "),
         cpuLine2: cpuWords.slice(mid).join(" "),
-        cpuSpeed: os.cpus()[0]?.speed ? `${(os.cpus()[0].speed / 1000).toFixed(2)} GHz` : "-",
+        cpuPct: cpu.pct,
+        cpuLimitPct: cpu.limitPct,
         cores: os.cpus().length,
         osName: os.type(),
         osRelease: os.release(),
         arch: os.arch(),
         hostname: os.hostname(),
-        load1m: os.loadavg()[0] || 0,
         loadPct: cpu.pct,
       };
 
