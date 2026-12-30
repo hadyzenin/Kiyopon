@@ -4,7 +4,7 @@ const fs = require("node:fs")
 const axios = require("axios")
 const FormData = require("form-data")
 
-const FREEAI_KEY = "sk-free-4c89b19d8e0d45cbe7a4d5195d2114f91e555356e723d3b5"
+const FREEAI_KEY = global.Ayanokoji.upscale;
 const CACHE_DIR = path.join(process.cwd(), "hady-zen", "assets", "cache")
 fs.mkdirSync(CACHE_DIR, { recursive: true })
 
