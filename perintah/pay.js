@@ -4,7 +4,7 @@ module.exports = {
     penulis: "Hady Zen",
     kuldown: 30,
     peran: 0,
-    tutor: "<tag/reply> <jumlah>",
+    tutor: "<jumlah> <tag/reply>",
     kategori: "game",
     harga: 0
   },
@@ -36,7 +36,7 @@ module.exports = {
     let realTargetID = targetID;
 
     if (!targetData && !targetID) {
-      const tagNama = args.slice(0, -1).join(" ").replace(/^@/, "").trim();
+      const tagNama = args.slice(1).join(" ").replace(/^@/, "").trim();
       if (tagNama) {
         const all = getData();
         for (const id in all) {
@@ -53,7 +53,7 @@ module.exports = {
     }
 
     if (!targetData || !realTargetID) {
-      return api.sendMessage("*Tag* atau *balas pesan* orangnya, contoh: *,pay @hady 10* atau balas chat dia pakai *.pay 10*", event.threadID, event.messageID);
+      return api.sendMessage("Caramu salah, coba pakai *,pay 100 <@tag/balas>*.", event.threadID, event.messageID);
     }
 
     const normalize = (id) => String(id).replace(/[^0-9]/g, "");
@@ -61,9 +61,9 @@ module.exports = {
       return api.sendMessage("Kamu tidak bisa mengirim yen ke diri sendiri.", event.threadID, event.messageID);
     }
 
-    const duit = parseInt(args[args.length - 1], 10);
+    const duit = parseInt(args[0], 10);
     if (isNaN(duit) || duit <= 0) {
-      return api.sendMessage("Jumlah yen harus angka valid, contoh *.pay @hady 10*.", event.threadID, event.messageID);
+      return api.sendMessage("Jumlah yen harus angka valid, contoh *,pay 100 @hady*.", event.threadID, event.messageID);
     }
 
     const senderData = getData(senderID);
