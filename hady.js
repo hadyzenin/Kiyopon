@@ -31,7 +31,7 @@ const { upgit, hapusgit, upkode } = require("./hady-zen/github");
 const { DyAI } = require('./hady-zen/kiyoponAI');
 const { stikerAI } = require('./hady-zen/stikerAI');
 const { version } = require('./package');
-const { awalan, nama, admin, maintain, chatdm, setting, nomorBot, firebase, game, gittoken } = require('./dyzen');
+const { awalan, nama, admin, maintain, chatdm, setting, nomorBot, firebase, game, gittoken, upscale } = require('./dyzen');
 const sharp = require('sharp');
 const ffmpeg = require('fluent-ffmpeg');
 const ffmpegPath = require('ffmpeg-static');
@@ -40,7 +40,7 @@ const { kuldown } = require('./hady-zen/kuldown');
 const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadContentFromMessage } = require("@whiskeysockets/baileys");
 
 const kiyopon = logo.ayanokoji;
-global.Ayanokoji = { awalan: awalan, nama: nama, admin: admin, logo: logo, game: game, firebase: firebase, gittoken: gittoken };
+global.Ayanokoji = { awalan: awalan, nama: nama, admin: admin, logo: logo, game: game, firebase: firebase, gittoken: gittoken, upscale: upscale };
 if (!global.KiyotakaHandlers) global.KiyotakaHandlers = new Map();
 
 //DATA AYANOKOJI 
