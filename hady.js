@@ -1,6 +1,22 @@
 /* Hady Zen'in */
 /* dibuat oleh Hady with love - Copyright HadyZenin 2026 */
 
+const { logo, ayanokoji } = require('./hady-zen/log');
+
+if (!process.env.BOT_CHILD) {
+  const { spawn } = require("node:child_process");
+  (function jalanin() {
+    const anak = spawn(process.execPath, [__filename], {
+      stdio: "inherit",
+      env: { ...process.env, BOT_CHILD: "1" }
+    });
+    anak.on("exit", (code) => {
+      console.log(ayanokoji("restart") + `Kiyopon mati (exit code ${code}), nyalain lagi...`);
+      setTimeout(jalanin, 1000);
+    });
+  })();
+  return;
+}
 try {
   require("node:v8").setFlagsFromString("--expose-gc");
   global.gc = require("node:vm").runInNewContext("gc");
@@ -8,7 +24,6 @@ try {
 
 const express = require('express');
 const app = express();
-const { logo, ayanokoji } = require('./hady-zen/log');
 const fs = require('fs');
 const path = require('path');
 const axios = require("axios");
@@ -361,10 +376,22 @@ async function downloadMedia(msg) {
 
  //LOGIN AYANOKOJI 
     sock.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
-        if (connection === "open") {
+             if (connection === "open") {
             console.log(logo.sukses + nama + ' berhasil terhubung!');
             isReconnecting = false;
             pairingDone = false;
+            try {
+                const file = path.join(__dirname, "hady-zen", "restart.json");
+                if (fs.existsSync(file)) {
+                    const info = JSON.parse(fs.readFileSync(file, "utf8"));
+                    fs.unlinkSync(file);
+                    if (info.threadID && Date.now() - info.at < 2 * 60 * 1000) {
+                        await sock.sendMessage(info.threadID, { text: "✅️ Kiyopon berhasil dimulai ulang." });
+                    }
+                }
+            } catch (e) {
+                console.log(logo.error + "Restart gagal: " + e.message);
+            }
         }
         if (connection === "close") {
             const reason = lastDisconnect?.error?.output?.statusCode;
