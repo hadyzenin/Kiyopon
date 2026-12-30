@@ -361,6 +361,7 @@ async function makeInvCanvas(cards, ownerName, page, totalPages) {
     }
 
     const nama = String(card.nama || "???").trim().split(/\s+/)[0];
+    ctx.fillStyle = "#FFF";
     fit(nama, 400, 26, CELL_W - 24, TITLE);
     ctx.fillText(nama, x + 12, y + CELL_H - 78);
     ctx.font = `17px sans-serif`;
