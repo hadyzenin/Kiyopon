@@ -75,7 +75,7 @@ async function fetchCardBuffer(url) {
       if (!res.data || res.data.length < 100) throw new Error("Gambar kosong");
       const buf = Buffer.from(res.data);
       imgCache.set(url, buf);
-      if (imgCache.size > 25) imgCache.delete(imgCache.keys().next().value);
+      if (imgCache.size > 4) imgCache.delete(imgCache.keys().next().value);
       return buf;
     } catch (e) { lastErr = e; if (a < 2) await new Promise(r => setTimeout(r, 600)); }
   }
@@ -87,7 +87,7 @@ function getLogoImage() {
   if (!logoPromise) {
     logoPromise = (async () => {
       const img = await loadImage(await fetchCardBuffer(LOGO_URL));
-      const scale = Math.min(1, 400 / img.width);
+      const scale = Math.min(1, 500 / img.width);
       const lw = Math.round(img.width * scale), lh = Math.round(img.height * scale);
       const c = createCanvas(lw, lh), x = c.getContext("2d");
       x.drawImage(img, 0, 0, lw, lh);
@@ -124,13 +124,35 @@ async function loadKARTU() {
 }
 
 const tierColor = b => b >= 3 ? "#FF3B30" : b === 2 ? "#FFC93C" : "#2AA5E0";
-const toJpeg = (canvas, q = 0.72) => new Promise((res, rej) =>
+const toJpeg = (canvas, q = 0.85) => new Promise((res, rej) =>
   canvas.toBuffer((e, b) => e ? rej(e) : res(b), "image/jpeg", { quality: q }));
 
 function weightedRandom() {
   let r = Math.random() * TOTAL_W;
   for (const c of KARTU) { r -= Number(c.dropRate) || 0; if (r < 0) return c; }
   return KARTU[KARTU.length - 1];
+}
+
+function drawLock(ctx, cx, cy, r) {
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = "#E84118";
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#FFFFFF";
+  ctx.stroke();
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy - 2, 5, Math.PI, 0);
+  ctx.stroke();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath();
+  ctx.roundRect(cx - 6, cy - 1, 12, 10, 2);
+  ctx.fill();
+  ctx.fillStyle = "#E84118";
+  ctx.beginPath();
+  ctx.arc(cx, cy + 4, 1.8, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 async function makeCardCanvas(cardData, ownerName) {
@@ -141,13 +163,13 @@ async function makeCardCanvas(cardData, ownerName) {
     getLogoImage()
   ]);
   const thumbImg = profilImg || img;
-  const W = 800;
+  const W = Math.min(1000, Math.max(800, img.width));
   const H = Math.round(img.height * (W / img.width));
   const TIER = tierColor(cardData.bint);
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext("2d");
   ctx.drawImage(img, 0, 0, W, H);
-  ctx.strokeStyle = TIER; ctx.lineWidth = 6; ctx.strokeRect(0, 0, W, H);
+  ctx.strokeStyle = TIER; ctx.lineWidth = 7; ctx.strokeRect(0, 0, W, H);
   if (logo) {
     const logoW = W * 0.32, logoH = logoW * (logo.height / logo.width);
     ctx.drawImage(logo, W * 0.03, H * 0.025, logoW, logoH);
@@ -203,13 +225,14 @@ async function makeCardCanvas(cardData, ownerName) {
   const starSize = H * 0.026;
   ctx.font = `${Math.round(starSize)}px sans-serif`;
   for (let i = 0; i < cardData.bint; i++) ctx.fillText("★", textX + i * starSize * 1.15, boxY + boxH * 0.83);
-  return toJpeg(canvas, 0.75);
+  return toJpeg(canvas, 0.88);
 }
 
 async function makeInvCanvas(cards, ownerName, page, totalPages) {
-  const W = 1200, HEADER_H = 120, COLS = 4, ROWS = 2, GAP = 15, PAD_X = 21, SCALE = 0.66;
+  const W = 1500, HEADER_H = 120, COLS = 5, ROWS = 2, GAP = 15, PAD_X = 21, SCALE = 0.85;
   const CELL_W = (W - PAD_X * 2 - GAP * (COLS - 1)) / COLS, CELL_H = 300;
   const H = HEADER_H + (CELL_H + GAP) * ROWS + 21;
+
   const map = new Map();
   for (const c of cards) {
     if (!map.has(c.id)) map.set(c.id, { ...c, _count: 1, _locked: c.locked ? 1 : 0 });
@@ -218,7 +241,7 @@ async function makeInvCanvas(cards, ownerName, page, totalPages) {
   const sorted = [...map.values()].sort((a, b) =>
     (b.bint || 0) - (a.bint || 0) || (b._locked > 0) - (a._locked > 0) ||
     String(a.id).localeCompare(String(b.id)));
-  const pageCards = sorted.slice((page - 1) * 8, page * 8);
+  const pageCards = sorted.slice((page - 1) * 10, page * 10);
 
   const [logo, imgs] = await Promise.all([
     getLogoImage(),
@@ -251,7 +274,7 @@ async function makeInvCanvas(cards, ownerName, page, totalPages) {
     ctx.font = `italic 700 26px "Fredoka", "Nunito", sans-serif`;
     ctx.textAlign = "center";
     ctx.fillText("Belum ada kartu", W / 2, HEADER_H + 210);
-    return toJpeg(canvas, 0.7);
+    return toJpeg(canvas, 0.85);
   }
 
   pageCards.forEach((card, i) => {
@@ -259,6 +282,7 @@ async function makeInvCanvas(cards, ownerName, page, totalPages) {
     const x = PAD_X + (i % COLS) * (CELL_W + GAP);
     const y = HEADER_H + Math.floor(i / COLS) * (CELL_H + GAP);
     const color = tierColor(card.bint);
+
     ctx.fillStyle = "#1E3358";
     ctx.beginPath(); ctx.roundRect(x, y, CELL_W, CELL_H, 16); ctx.fill();
     ctx.strokeStyle = color; ctx.lineWidth = 3;
@@ -274,10 +298,9 @@ async function makeInvCanvas(cards, ownerName, page, totalPages) {
       ctx.drawImage(pImg, thumbX - (pImg.width * ps - thumbW) / 2, thumbY - (pImg.height * ps - thumbH) / 2, pImg.width * ps, pImg.height * ps);
       ctx.restore();
     }
-    if (card._locked > 0) {
-      ctx.font = `20px sans-serif`; ctx.textAlign = "left";
-      ctx.fillText("🔒", thumbX + 8, thumbY + 20);
-    }
+
+    if (card._locked > 0) drawLock(ctx, thumbX + 22, thumbY + 22, 18);
+
     if (card._count > 1) {
       const badge = `${card._count}×`;
       ctx.font = `900 22px ${FONT}`;
@@ -289,6 +312,7 @@ async function makeInvCanvas(cards, ownerName, page, totalPages) {
       ctx.fillText(badge, bx + bw / 2, by + bh / 2 + 1);
       ctx.textAlign = "left";
     }
+
     let namaSize = 28;
     ctx.font = `900 ${namaSize}px ${FONT}`;
     while (ctx.measureText(card.nama || "???").width > thumbW && namaSize > 20) {
@@ -305,12 +329,15 @@ async function makeInvCanvas(cards, ownerName, page, totalPages) {
     ctx.fillText(`${card.harga} YEN`, x + CELL_W - 14, y + 268);
     ctx.textAlign = "left";
   });
-  return toJpeg(canvas, 0.7);
+
+  return toJpeg(canvas, 0.85);
 }
 
 module.exports = {
-  hady: { nama: "ba", penulis: "Hady Zen", kuldown: 8, peran: 0,
-    tutor: "<pull/bulk/inv/sell/wipe/lock/unlock/show>", kategori: "gacha", harga: 15 },
+  hady: {
+    nama: "ba", penulis: "Hady Zen", kuldown: 8, peran: 0,
+    tutor: "<pull/bulk/inv/sell/wipe/lock/unlock/show>", kategori: "gacha", harga: 15
+  },
   Ayanokoji: async function ({ api, event, args, getData, setUser }) {
     const userID = event.senderID;
     const reply = m => api.sendMessage(m, event.threadID, event.messageID);
@@ -333,6 +360,7 @@ module.exports = {
       try { return await api.sendMessage({ image: { url: tmp } }, event.threadID, event.messageID); }
       finally { setTimeout(() => fsp.unlink(tmp).catch(() => {}), 8000); }
     }
+
     async function renderAndSend(fn) {
       try { return await sendImage(await enqueueRender(fn)); }
       catch (e) {
@@ -343,7 +371,7 @@ module.exports = {
     }
 
     if (cmd === "pull") {
-      if (getYen() < CONFIG.hargaPull) return reply("Kamu butuh *15 yen* buat gacha.");
+      if (getYen() < CONFIG.hargaPull) return reply(`Kamu butuh *${CONFIG.hargaPull} yen* buat gacha.`);
       const hasil = weightedRandom();
       setUser(userID, "yen", getYen() - CONFIG.hargaPull);
       setUser(userID, "gacha", (getData(userID).gacha || 0) + 1);
@@ -373,7 +401,7 @@ module.exports = {
     }
 
     if (cmd === "inv") {
-      const totalPages = Math.max(1, Math.ceil(new Set(inv.map(c => c.id)).size / 8));
+      const totalPages = Math.max(1, Math.ceil(new Set(inv.map(c => c.id)).size / 10));
       const page = Math.min(totalPages, Math.max(1, parseInt(args[1], 10) || 1));
       return renderAndSend(() => makeInvCanvas(inv, userName, page, totalPages));
     }
@@ -429,6 +457,6 @@ module.exports = {
       return reply(msg);
     }
 
-    return reply(`*BLUE ARCHIVE*\n\nHarga pull: 15 yen\nBulk (maks 10): 15 yen x jumlah\nHarga jual: *B1* 10 yen, *B2* 20 yen, *B3* 40 yen\n\nPerintah:\n,ba pull - Tarik 1 kartu\n,ba bulk [1-10] - Tarik banyak kartu, cuma text\n,ba inv [page] - Lihat inventaris\n,ba show <id> - Pamer kartu\n,ba sell <id>, <id> - Jual kartu\n,ba wipe <tier> - Jual semua kartu di tier itu\n,ba lock <id>, <id> - Kunci kartu agar tidak ke jual\n,ba unlock <id>, <id> - Buka kunci kartu biar bisa jual`);
+    return reply(`*BLUE ARCHIVE*\n\nHarga pull: ${CONFIG.hargaPull} yen\nBulk (maks 10): ${CONFIG.hargaPull} yen x jumlah\nHarga jual: *B1* 10 yen, *B2* 20 yen, *B3* 40 yen\n\nPerintah:\n,ba pull - Tarik 1 kartu\n,ba bulk [1-10] - Tarik banyak kartu, cuma text\n,ba inv [page] - Lihat inventaris\n,ba show <id> - Pamer kartu\n,ba sell <id>, <id> - Jual kartu\n,ba wipe <tier> - Jual semua kartu di tier itu\n,ba lock <id>, <id> - Kunci kartu agar tidak ke jual\n,ba unlock <id>, <id> - Buka kunci kartu biar bisa jual`);
   }
 };
