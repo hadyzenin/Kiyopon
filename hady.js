@@ -683,7 +683,7 @@ if (!global.hadyGameInterval) {
     }, durasi)
     return api.sendMessage("Sabar dong :v", event.threadID, event.messageID)
 }
-                    console.log(logo.info + `Menjalankan perintah ${hady.nama}.`);
+                    console.log(ayanokoji("perintah") + `Menjalankan perintah ${hady.nama}.`);
                     addData(event.senderID);
                     data[event.senderID].cmd += 1;
                     simpan();
