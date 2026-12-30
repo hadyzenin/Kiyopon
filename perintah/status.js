@@ -79,6 +79,23 @@ const campurPutih = (c, p) => ({
   b: Math.round(c.b + (255 - c.b) * p)
 });
 
+function singkat(n) {
+  n = Number(n) || 0;
+  if (Math.abs(n) < 1000) return String(n);
+  const satuan = ["k", "m", "b", "t"];
+  let i = -1;
+  while (Math.abs(n) >= 1000 && i < satuan.length - 1) {
+    n /= 1000;
+    i++;
+  }
+  return n.toFixed(1).replace(/\.0$/, "") + satuan[i];
+}
+
+function singkatX(n) {
+  n = Number(n) || 0;
+  return Math.abs(n) < 1000 ? `${n}x` : singkat(n);
+}
+
 function drawCover(ctx, img, x, y, w, h) {
   const s = Math.max(w / img.width, h / img.height);
   ctx.drawImage(img, x + (w - img.width * s) / 2, y + (h - img.height * s) / 2, img.width * s, img.height * s);
@@ -313,12 +330,12 @@ module.exports = {
     ctx.fillText(race, X(POS.dev.x), Y(POS.dev.y));
     ctx.restore();
 
-    const pill = (yP, text, icon) => {
+    const pill = (yP, text, icon, warnaTeks, border, glowColor) => {
       const px = X(0.045), py = Y(yP), pw = X(0.235), ph = Y(0.058);
-      glassBox(ctx, px, py, pw, ph, 14, rgba(warnaTerang, 0.8), 12, rgba(warna, 0.6));
-      textTengah(ctx, `${icon}  ${text}`, px + pw / 2, py + ph / 2, `bold ${F(0.016)}px Sans`, "#fff", rgba(warna, 0.7));
+      glassBox(ctx, px, py, pw, ph, 14, border || rgba(warnaTerang, 0.8), 14, glowColor || rgba(warna, 0.6));
+      textTengah(ctx, `${icon}  ${text}`, px + pw / 2, py + ph / 2, `900 ${F(0.016)}px Sans`, warnaTeks || "#fff", glowColor || rgba(warna, 0.7));
     };
-    pill(0.680, title, "✦");
+    pill(0.680, title, "✦", "#ffffff", "rgba(255,200,40,0.95)", "rgba(255,170,0,0.85)");
 
     {
       const bx = X(0.045), by = Y(0.755), bw = X(0.235), bh = Y(0.078);
@@ -417,9 +434,9 @@ module.exports = {
       glassBox(ctx, mx, midTop, mw, midH, 14, border, 10, glowColor);
       textTengah(ctx, `${icon} ${text}`, mx + mw / 2, midTop + midH / 2, `900 ${F(0.018)}px Sans`, "#fff", glowColor);
     };
-    mid(0.297, 0.210, `${yen.toLocaleString("id-ID")}`, "rgba(255,150,50,0.95)", "rgba(255,120,0,0.9)", "¥");
-    mid(0.522, 0.210, `${chat.toLocaleString("id-ID")}`, "rgba(80,160,255,0.95)", "rgba(0,120,255,0.9)", "✉");
-    mid(0.747, 0.210, `${cmd.toLocaleString("id-ID")}`, "rgba(0,255,130,0.95)", "rgba(0,255,120,0.9)", "⌘");
+    mid(0.297, 0.210, singkat(yen), "rgba(255,150,50,0.95)", "rgba(255,120,0,0.9)", "¥");
+    mid(0.522, 0.210, singkat(chat), "rgba(80,160,255,0.95)", "rgba(0,120,255,0.9)", "✉");
+    mid(0.747, 0.210, singkat(cmd), "rgba(0,255,130,0.95)", "rgba(0,255,120,0.9)", "⌘");
 
     const botTop = Y(0.895), botH = Y(0.050);
     const bot = (xP, wP, text, border, glowColor, icon, iconBg) => {
@@ -433,8 +450,8 @@ module.exports = {
       textTengah(ctx, String(text), bx + X(0.048) + (bw - X(0.048)) / 2, botTop + botH / 2, `bold ${F(0.013)}px Sans`, "#fff", null);
     };
     bot(0.297, 0.154, `${streak}d`, "rgba(255,150,0,0.9)", "rgba(255,150,0,0.6)", "ϟ", "#ff8c00");
-    bot(0.466, 0.154, `${rein}x`, "rgba(80,160,255,0.9)", "rgba(0,120,255,0.6)", "↻", "#2563eb");
-    bot(0.635, 0.154, `${gacha}x`, "rgba(80,160,255,0.9)", "rgba(0,120,255,0.6)", "◆", "#2563eb");
+    bot(0.466, 0.154, singkatX(rein), "rgba(80,160,255,0.9)", "rgba(0,120,255,0.6)", "↻", "#2563eb");
+    bot(0.635, 0.154, singkatX(gacha), "rgba(80,160,255,0.9)", "rgba(0,120,255,0.6)", "◆", "#2563eb");
     bot(0.804, 0.153, `0x`, "rgba(255,30,60,0.9)", "rgba(255,0,50,0.6)", "⚠", "#e11d48");
 
     const buffer = canvas.toBuffer("image/png");
