@@ -693,7 +693,6 @@ setInterval(async () => {
   }
   const m = process.memoryUsage();
   const mb = n => Math.round(n / 1024 / 1024);
-  console.log(`[RAM] gc ${typeof global.gc} | rss ${mb(m.rss)} MB | heap ${mb(m.heapUsed)}/${mb(m.heapTotal)} MB | external ${mb(m.external)} MB | buffers ${mb(m.arrayBuffers)} MB`);
 }, 15000);
 
 //WEBVIEW AYANOKOJI 
