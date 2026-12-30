@@ -22,7 +22,7 @@ for (const [f, fam] of [["Nunito-ExtraBold.ttf","Nunito"],["Fredoka-Bold.ttf","F
 }
 
 const CONFIG = { hargaPull: 12 };
-const KARTU_URL = "https://raw.githubusercontent.com/MaskStarmoon/BOT-DATA-GACHA/refs/heads/main/gacha/arkn-all-data.json";
+const KARTU_URL = "https://raw.githubusercontent.com/hadyzenin/ASSET/refs/heads/main/arkn.json";
 const LOGO_URL = "https://pomf2.lain.la/f/b5dsjj68.png";
 let KARTU = [], KARTU_TIME = 0, TOTAL_W = 0, loadingKartu = null;
 
@@ -128,7 +128,7 @@ async function loadKARTU() {
       const { data } = await axios.get(KARTU_URL, { timeout: 10000 });
       const arr = Array.isArray(data) ? data : (data.cards || data.data || []);
       if (arr.length) {
-        const F = { 6: 0.02, 5: 0.09, 4: 0.16, 3: 2, 2: 1, 1: 1.5 };
+        const F = { 6: 0.02, 5: 0.10, 4: 0.15, 3: 2, 2: 1.5, 1: 1 };
         KARTU = arr.map(normalizeCard).filter(c => c.card);
         TOTAL_W = 0;
         for (const c of KARTU) { c._w = c.dropRate * F[c.b]; TOTAL_W += c._w; }
@@ -503,8 +503,8 @@ module.exports = {
     }
 
     if (cmd === "wipe") {
-      const tiers = args.slice(1).join(" ").split(/[\s,]+/).map(s => parseInt(s, 10)).filter(n => n >= 1 && n <= 3);
-      if (!tiers.length) return reply("Masukkan *tier* kartu yg mau di jual *(1 - 3)*.");
+      const tiers = args.slice(1).join(" ").split(/[\s,]+/).map(s => parseInt(s, 10)).filter(n => n >= 1 && n <= 6);
+      if (!tiers.length) return reply("Masukkan *tier* kartu yg mau di jual *(1 - 6)*.");
       const toSell = inv.filter(c => tiers.includes(c.b) && !c.locked);
       if (!toSell.length) return reply(`Tidak ada kartu *B${tiers.join(", b")}* yang terjual *(terkunci/tidak ada)*.`);
       const total = toSell.reduce((s, c) => s + c.harga, 0);
