@@ -1,6 +1,6 @@
 {
   "121908804755470@lid": {
-    "bait": 9864,
+    "bait": 9854,
     "rod": 1,
     "inv": {
       "Ikan Mas|1": {
@@ -55,25 +55,25 @@
         "id": 1,
         "nama": "Ikan Kecil",
         "bintang": 1,
-        "jumlah": 4,
-        "totalBerat": 1.2,
-        "totalHarga": 4
+        "jumlah": 5,
+        "totalBerat": 1.6,
+        "totalHarga": 5
       },
       "Mujair|1": {
         "id": 4,
         "nama": "Mujair",
         "bintang": 1,
-        "jumlah": 7,
-        "totalBerat": 4.3,
-        "totalHarga": 13
+        "jumlah": 8,
+        "totalBerat": 4.8,
+        "totalHarga": 15
       },
       "Betok|1": {
         "id": 31,
         "nama": "Betok",
         "bintang": 1,
-        "jumlah": 7,
-        "totalBerat": 1.8,
-        "totalHarga": 7
+        "jumlah": 8,
+        "totalBerat": 2.1,
+        "totalHarga": 8
       },
       "Patin|2": {
         "id": 9,
@@ -87,9 +87,9 @@
         "id": 32,
         "nama": "Gabus",
         "bintang": 1,
-        "jumlah": 6,
-        "totalBerat": 4.9,
-        "totalHarga": 15
+        "jumlah": 7,
+        "totalBerat": 5.5,
+        "totalHarga": 17
       },
       "Bawal|2": {
         "id": 10,
@@ -103,9 +103,9 @@
         "id": 5,
         "nama": "Sepat",
         "bintang": 1,
-        "jumlah": 2,
-        "totalBerat": 0.8,
-        "totalHarga": 2
+        "jumlah": 3,
+        "totalBerat": 1,
+        "totalHarga": 3
       },
       "Salmon|3": {
         "id": 15,
@@ -143,9 +143,9 @@
         "id": 35,
         "nama": "Jelawat",
         "bintang": 2,
-        "jumlah": 2,
-        "totalBerat": 2,
-        "totalHarga": 10
+        "jumlah": 3,
+        "totalBerat": 3.3,
+        "totalHarga": 17
       },
       "Baronang|3": {
         "id": 17,
@@ -188,7 +188,7 @@
         "totalHarga": 2
       }
     },
-    "caught": 567,
+    "caught": 573,
     "earned": 2226,
     "best": {
       "nama": "Tuna",
@@ -197,7 +197,7 @@
     },
     "capacity": 100,
     "level": 13,
-    "exp": 147
+    "exp": 192
   },
   "148241249230852@lid": {
     "bait": 1784,
