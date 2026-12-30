@@ -8,7 +8,50 @@ const BASE_DIR = path.join(process.cwd(), "hady-zen");
 const CACHE_DIR = path.join(BASE_DIR, "assets", "cache");
 fs.mkdirSync(CACHE_DIR, { recursive: true });
 
+const SAHAM_PATH = path.join(BASE_DIR, "saham.json");
+const BA_PATH = path.join(BASE_DIR, "ba.json");
+const ARKN_PATH = path.join(BASE_DIR, "arkn.json");
+const FISH_PATH = path.join(BASE_DIR, "fish.json");
+
 const DEFAULT_BG = "https://raw.githubusercontent.com/hadyzenin/hady-link/main/media/hady3.jpg";
+
+function loadJson(file) {
+  try {
+    if (!fs.existsSync(file)) return {};
+    return JSON.parse(fs.readFileSync(file, "utf8") || "{}");
+  } catch { return {}; }
+}
+
+function mapHargaItem(data) {
+  const map = {};
+  for (const id in data) {
+    const items = Array.isArray(data[id]) ? data[id] : [];
+    map[id] = Math.round(items.reduce((s, item) => s + (Number(item?.harga) || 0), 0));
+  }
+  return map;
+}
+
+function mapHargaFish(data) {
+  const map = {};
+  for (const id in data) {
+    const inv = data[id]?.inv || {};
+    map[id] = Math.round(Object.values(inv).reduce((s, ikan) => s + (Number(ikan?.totalHarga) || 0), 0));
+  }
+  return map;
+}
+
+function mapHargaSaham(data) {
+  const map = {};
+  for (const id in data) {
+    const pf = data[id] || {};
+    map[id] = Math.round(Object.values(pf).reduce((s, hold) => {
+      if (!hold) return s;
+      if (hold.modal !== undefined) return s + (Number(hold.modal) || 0);
+      return s + (Number(hold.amount) || 0) * (Number(hold.avg) || 0);
+    }, 0));
+  }
+  return map;
+}
 
 const imgCache = new Map();
 async function loadSafe(src) {
@@ -21,7 +64,7 @@ async function loadSafe(src) {
     });
     const img = await Canvas.loadImage(Buffer.from(res.data));
     imgCache.set(src, img);
-    if (imgCache.size > 20) imgCache.delete(imgCache.keys().next().value);
+    if (imgCache.size > 4) imgCache.delete(imgCache.keys().next().value);
     return img;
   } catch { return null; }
 }
@@ -29,6 +72,53 @@ async function loadSafe(src) {
 function drawCover(ctx, img, x, y, w, h) {
   const s = Math.max(w / img.width, h / img.height);
   ctx.drawImage(img, x + (w - img.width * s) / 2, y + (h - img.height * s) / 2, img.width * s, img.height * s);
+}
+
+function drawCrown(ctx, cx, cy, s, rot) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.shadowColor = "rgba(0,0,0,0.65)";
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 3;
+  ctx.beginPath();
+  ctx.moveTo(-s, s * 0.6);
+  ctx.lineTo(-s, -s * 0.5);
+  ctx.lineTo(-s * 0.45, s * 0.05);
+  ctx.lineTo(0, -s * 0.85);
+  ctx.lineTo(s * 0.45, s * 0.05);
+  ctx.lineTo(s, -s * 0.5);
+  ctx.lineTo(s, s * 0.6);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, -s, 0, s * 0.6);
+  grad.addColorStop(0, "#ffe873");
+  grad.addColorStop(0.55, "#ffd700");
+  grad.addColorStop(1, "#f5a623");
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.lineWidth = 3;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#5c3a00";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-s, s * 0.6);
+  ctx.lineTo(s, s * 0.6);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#b97a00";
+  ctx.stroke();
+  const jewels = ["#ff3b5c", "#2ee6ff", "#ff3b5c"];
+  [-s, 0, s].forEach((px, i) => {
+    ctx.beginPath();
+    ctx.arc(px, px === 0 ? -s * 0.95 : -s * 0.62, s * 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = jewels[i];
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#5c3a00";
+    ctx.stroke();
+  });
+  ctx.restore();
 }
 
 if (!global.__renderState) global.__renderState = { chain: Promise.resolve(), queue: 0 };
@@ -61,7 +151,7 @@ module.exports = {
   hady: {
     nama: "top",
     penulis: "Hady Zen",
-    kuldown: 30,
+    kuldown: 180,
     peran: 0,
     tutor: "",
     kategori: "game"
@@ -89,19 +179,25 @@ module.exports = {
         let allData;
         try { allData = getData(); } catch { throw new Error("DB"); }
 
+        const baMap = mapHargaItem(loadJson(BA_PATH));
+        const arknMap = mapHargaItem(loadJson(ARKN_PATH));
+        const fishMap = mapHargaFish(loadJson(FISH_PATH));
+        const sahamMap = mapHargaSaham(loadJson(SAHAM_PATH));
+
         const users = [];
         for (const id in allData) {
           const d = allData[id] || {};
           users.push({
             id,
-            yen: d.yen || 0,
-            chat: d.chat || d.messageCount || 0,
-            level: d.level || 0,
-            exp: d.exp || 0,
-            gacha: d.gacha || 0,
-            cmd: d.cmd || 0,
-            streak: d.streak || 0,
-            rein: d.rein || 0,
+            yen: Math.round(d.yen || 0),
+            aset: (baMap[id] || 0) + (arknMap[id] || 0) + (fishMap[id] || 0) + (sahamMap[id] || 0),
+            chat: Math.round(d.chat || d.messageCount || 0),
+            level: Math.round(d.level || 0),
+            exp: Math.round(d.exp || 0),
+            gacha: Math.round(d.gacha || 0),
+            cmd: Math.round(d.cmd || 0),
+            streak: Math.round(d.streak || 0),
+            rein: Math.round(d.rein || 0),
             nama: d.nama || d.name || id,
             bg: d.bg || null
           });
@@ -109,6 +205,7 @@ module.exports = {
 
         const kategori = [
           { key: "yen", title: "TOP YEN", icon: "¥", satuan: "Yen", warna: "#ffb020" },
+          { key: "aset", title: "TOP ASET", icon: "◈", satuan: "Yen", warna: "#ffd700" },
           { key: "chat", title: "TOP CHAT", icon: "✉", satuan: "chat", warna: "#4da3ff" },
           { key: "level", title: "TOP LEVEL", icon: "★", satuan: "", warna: "#b06bff" },
           { key: "gacha", title: "TOP GACHA", icon: "◆", satuan: "pull", warna: "#ff5c8a" },
@@ -128,19 +225,19 @@ module.exports = {
           }));
         }
 
-        const W = 1600, margin = 40, gapKolom = 40, SCALE = 0.6;
+        const W = 1600, margin = 40, gapKolom = 40, SCALE = 1;
         const colW = (W - margin * 2 - gapKolom) / 2;
         const rowH = 78, rowGap = 12, headerH = 56;
-        const blockH = headerH + 5 * rowH + 4 * rowGap + 36;
+        const blockH = headerH + 16 + 5 * rowH + 4 * rowGap + 36;
         const H = margin + 84 + Math.ceil(kategori.length / 2) * blockH + margin;
 
         const canvas = Canvas.createCanvas(Math.round(W * SCALE), Math.round(H * SCALE));
         const ctx = canvas.getContext("2d");
         ctx.scale(SCALE, SCALE);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
         ctx.fillStyle = "#10263f";
         ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = "rgba(255,255,255,0.025)";
-        for (let y = 0; y < H; y += 180) ctx.fillRect(0, y, W, 90);
 
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -170,7 +267,7 @@ module.exports = {
           ctx.globalAlpha = 1;
 
           kat.list.forEach((u, i) => {
-            const x = bx, y = by + headerH + i * (rowH + rowGap), cy = y + rowH / 2;
+            const x = bx, y = by + headerH + 16 + i * (rowH + rowGap), cy = y + rowH / 2;
 
             ctx.save();
             ctx.beginPath();
@@ -201,7 +298,7 @@ module.exports = {
 
             const val = kat.key === "level"
               ? `Lv.${u.level.toLocaleString("id-ID")}`
-              : `${u[kat.key].toLocaleString("id-ID")} ${kat.satuan}`;
+              : `${Math.round(u[kat.key]).toLocaleString("id-ID")} ${kat.satuan}`;
             ctx.font = "900 25px Sans";
             const pillW = ctx.measureText(val).width + 36, pillH = 44;
             const pillX = x + colW - pillW - 14, pillY = cy - pillH / 2;
@@ -223,11 +320,13 @@ module.exports = {
             if (nama !== String(u.nama)) nama += "…";
             ctx.fillStyle = "#ffffff";
             ctx.fillText(nama, x + 84, cy);
+
+            if (i === 0) drawCrown(ctx, x + 42, y + 9, 18, -0.12);
           });
         });
 
         const buf = await new Promise((res, rej) =>
-          canvas.toBuffer((e, b) => e ? rej(e) : res(b), "image/jpeg", { quality: 0.75 }));
+          canvas.toBuffer((e, b) => e ? rej(e) : res(b), "image/jpeg", { quality: 0.88 }));
         cachedBuffer = buf;
         cachedAt = Date.now();
         return buf;
