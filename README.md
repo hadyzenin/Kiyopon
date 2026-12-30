@@ -21,6 +21,7 @@ Github: https://github.com/hadyzenin
 ## DYZEN.JSON
 Untuk mengisi dyzen.json kamu bisa buka link ini: <br>
 - aikey: https://console.groq.com/keys
+- upscale: https://free.ai/?ref=MqmSqwqV0R4
 - gittoken: https://github.com/settings/tokens
 - firebase: https://console.firebase.google.com/
 - game: https://github.com/hadyzenin/hady-kiyopon
