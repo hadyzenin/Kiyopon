@@ -17,7 +17,7 @@ for (const [f, fam] of [["Nunito-ExtraBold.ttf","Nunito"],["Fredoka-Bold.ttf","F
 }
 
 const CONFIG = { hargaPull: 15 };
-const KARTU_URL = "https://raw.githubusercontent.com/hadyzenin/ASSET/refs/heads/main/ba.json";
+const KARTU_URL = global.Ayanokoji.ba;
 const LOGO_URL = "https://pomf2.lain.la/f/9vbolila.png";
 let KARTU = [], KARTU_TIME = 0, TOTAL_W = 0, loadingKartu = null;
 
