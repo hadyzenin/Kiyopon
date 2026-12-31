@@ -539,7 +539,7 @@ module.exports = {
     peran: 0,
     tutor: "<inv/status/top/toko/sell/wipe/upgrade/bulk/info>",
     kategori: "game",
-    harga: 0
+    harga: "3 (umpan)"
   },
   Ayanokoji: async function ({ api, event, args, getData, setUser }) {
     const { threadID, messageID } = event;
