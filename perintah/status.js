@@ -210,7 +210,7 @@ module.exports = {
   hady: {
     nama: "status",
     penulis: "Hady Zen",
-    kuldown: 80,
+    kuldown: 100,
     peran: 0,
     tutor: "",
     kategori: "info"
