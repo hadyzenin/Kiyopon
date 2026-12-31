@@ -43,10 +43,12 @@ const kiyopon = logo.ayanokoji;
 global.Ayanokoji = { awalan: awalan, nama: nama, admin: admin, logo: logo, game: game, firebase: firebase, gittoken: gittoken, upscale: upscale, arkn: arkn, ba: ba };
 if (!global.KiyotakaHandlers) global.KiyotakaHandlers = new Map();
 
-//DATA AYANOKOJI 
+//DATA AYANOKOJI
 let data = {};
 const DB_PATH = path.join('hady-zen', 'kiyopon.json');
 const PAJAK_PATH = path.join('hady-zen', 'pajak.json');
+const BAN_PATH = path.join("hady-zen", "ban.json");
+let banCache = { mtime: 0, ids: new Set() };
 const PAJAK = {
     persen: 0.30,
     minimalYen: 10000,
@@ -83,7 +85,49 @@ const DEFAULT_USER = {
     "sos": 0
 };
 
+const normalId = (id) => String(id || "").replace(/[^0-9]/g, "");
+
+function bacaBan() {
+  try {
+    const stat = fs.statSync(BAN_PATH);
+    if (stat.mtimeMs === banCache.mtime) return banCache.ids;
+    const isi = JSON.parse(fs.readFileSync(BAN_PATH, "utf8"));
+    const ids = new Set();
+    const masukin = (v) => {
+      const id = normalId(typeof v === "object" && v ? (v.id || v.jid || v.senderID) : v);
+      if (id) ids.add(id);
+    };
+    if (Array.isArray(isi)) isi.forEach(masukin);
+    else if (isi && typeof isi === "object") {
+      for (const k in isi) if (isi[k]) masukin(k);
+    }
+    banCache = { mtime: stat.mtimeMs, ids };
+    return ids;
+  } catch {
+    return banCache.ids;
+  }
+}
+
+function isBanned(id) {
+  const nid = normalId(id);
+  return !!nid && bacaBan().has(nid);
+}
+
+function hapusBanned() {
+  let berubah = false;
+  for (const id in data) {
+    if (isBanned(id)) {
+      delete data[id];
+      berubah = true;
+      console.log(ayanokoji('ban') + `${id} telah di ban.`);
+    }
+  }
+  if (berubah) simpan();
+  return berubah;
+}
+
 function migrateData() {
+    hapusBanned();
     let berubah = false;
     for (const id in data) {
         for (const key in DEFAULT_USER) {
@@ -98,6 +142,14 @@ function migrateData() {
 }
 
 function addData(id) {
+    if (isBanned(id)) {
+        if (data[id]) {
+            delete data[id];
+            simpan();
+            console.log(ayanokoji('database') + `${id} ada di ban.json, datanya dihapus.`);
+        }
+        return false;
+    }
     if (!data[id]) {
         data[id] = { ...DEFAULT_USER };
         console.log(ayanokoji('database') + `${id} pengguna baru.`);
@@ -112,9 +164,14 @@ function addData(id) {
         }
         if (kurang) simpan();
     }
+    return true;
 }
 
 function setUser(id, item, value) {
+    if (isBanned(id)) {
+        if (data[id]) { delete data[id]; simpan(); }
+        return;
+    }
     if (!data[id]) return;
     const stringItem = ["nama", "pp", "bg", "title", "flag", "daily", "race", "lovers"];
     const numberItem = ["yen", "exp", "level", "chat", "gacha", "rein", "cmd", "streak", "skata", "mtkez", "mtkhard", "kimia", "sdx", "rps", "chess", "ttt", "sos"];
@@ -130,12 +187,20 @@ function setUser(id, item, value) {
 }
 
 function getData(id) {
-    if (id && data[id]) {
+    if (!id) {
+        hapusBanned();
+        return data;
+    }
+    if (isBanned(id)) {
+        if (data[id]) { delete data[id]; simpan(); }
+        return null;
+    }
+    if (data[id]) {
         for (const key in DEFAULT_USER) {
             if (data[id][key] === undefined) data[id][key] = DEFAULT_USER[key];
         }
     }
-    return data[id] || data;
+    return data[id] || null;
 }
 
 function simpan() {
@@ -163,15 +228,12 @@ function simpanPajak(terakhir) {
 function cekPajak() {
     const sekarang = Date.now();
     const info = bacaPajak();
-
     if (!info || !info.terakhir) {
         simpanPajak(sekarang);
         console.log(ayanokoji('pajak') + `Pajak berikutnya: ${new Date(sekarang + PAJAK.interval).toLocaleString('id-ID')}`);
         return;
     }
-
     if (sekarang - info.terakhir < PAJAK.interval) return;
-
     let kena = 0;
     let totalPajak = 0;
     for (const id in data) {
@@ -182,7 +244,6 @@ function cekPajak() {
         kena++;
         totalPajak += pajak;
     }
-
     simpan();
     simpanPajak(sekarang);
     console.log(ayanokoji('pajak') + `Pajak selesai, ${kena} user kena, total ${totalPajak.toLocaleString('id-ID')} yen.`);
@@ -194,6 +255,7 @@ console.log(logo.info + `Versi ${version}`);
 console.log(logo.info + `Awalan ${awalan}`);
 console.log(logo.info + `Admin ${admin}`);
 fs.readdir('./perintah', (err, files) => {
+ if (err || !files) return;
  const shadow = files.map(file => path.parse(file).name);
  console.log(ayanokoji('perintah') + `${shadow}.`);
 });
@@ -205,7 +267,7 @@ let isReconnecting = false;
 let pairingDone = false;
 const silentLogger = { level: 'silent', info:()=>{}, error:()=>{}, warn:()=>{}, debug:()=>{}, trace:()=>{}, fatal:()=>{}, child:()=>silentLogger };
 
-// LOGIN AYANOKOJI 
+// LOGIN AYANOKOJI
 async function hadyBot() {
     if (isReconnecting) return;
     isReconnecting = true;
@@ -238,7 +300,7 @@ async function hadyBot() {
         }
     }
 
-// API AYANOKOJI 
+// API AYANOKOJI
 let event_global = null;
 const eventMap = new Map();
 function getQuoted(messageID) {
@@ -246,6 +308,7 @@ function getQuoted(messageID) {
     return e ? { key: e.key, message: e.message } : undefined;
 }
 const api = {
+    sock,
     sendMessage: async (teks, threadID, messageID) => {
         const options = {};
         const quoted = getQuoted(messageID);
@@ -259,9 +322,7 @@ const api = {
         threadID = caption;
         caption = "";
     }
-    if (typeof caption !== 'string') {
-        caption = "";
-    }
+    if (typeof caption !== 'string') caption = "";
     const quoted = getQuoted(messageID);
     let data = bufferOrPath;
     if (typeof bufferOrPath === 'string' && bufferOrPath.startsWith('http')) {
@@ -269,9 +330,7 @@ const api = {
         data = Buffer.from(await res.arrayBuffer());
     }
     const content = { image: data };
-    if (caption && caption.trim() !== "") {
-        content.caption = caption;
-    }
+    if (caption && caption.trim() !== "") content.caption = caption;
     return await sock.sendMessage(threadID, content, { quoted });
 },
 sendVideo: async (bufferOrPath, caption, threadID, messageID) => {
@@ -318,8 +377,9 @@ sendSticker: async (bufferOrPath, threadID, messageID, isVideo = false) => {
             stickerBuffer = Buffer.from(await res.arrayBuffer());
         }
         if (isVideo) {
-const inputPath = `./hady-zen/assets/${Date.now()}.mp4`;
-const outputPath = `./hady-zen/assets/${Date.now()}.webp`;
+            fs.mkdirSync('./hady-zen/assets', { recursive: true });
+            const inputPath = `./hady-zen/assets/${Date.now()}.mp4`;
+            const outputPath = `./hady-zen/assets/${Date.now()}.webp`;
             fs.writeFileSync(inputPath, stickerBuffer);
             await new Promise((resolve, reject) => {
                 ffmpeg(inputPath)
@@ -372,9 +432,9 @@ async function downloadMedia(msg) {
         for await (const chunk of stream) buffer = Buffer.concat([buffer, chunk]);
         return { buffer, type, mimetype: content.mimetype };
     } catch (e) { return null; }
-} 
+}
 
- //LOGIN AYANOKOJI 
+ //LOGIN AYANOKOJI
     sock.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
              if (connection === "open") {
             console.log(logo.sukses + nama + ' berhasil terhubung!');
@@ -426,8 +486,8 @@ async function downloadMedia(msg) {
         if (isFromMe && isGroup) {
             if (!body.startsWith(awalan) && body.toLowerCase() !== "prefix" && !body.toLowerCase().startsWith(nama.toLowerCase())) return;
         }
-        
- // EVENT AYANOKOJI     
+
+ // EVENT AYANOKOJI
       const event = {
             senderID: isFromMe ? sock.user.id : (m.key.participant || m.key.remoteJid),
             threadID: m.key.remoteJid,
@@ -464,9 +524,13 @@ async function downloadMedia(msg) {
         event_global = event;
         eventMap.set(event.messageID, event);
         setTimeout(() => eventMap.delete(event.messageID), 5 * 60 * 1000);
-        
+
+//AYANOKOJI BAN
+      if (isBanned(event.senderID)) return;
+
 // YEN AND LV UP
         addData(event.senderID);
+        if (!data[event.senderID]) return;
         data[event.senderID].chat++;
         if (data[event.senderID].chat % 4 === 0) {
             data[event.senderID].yen += 1;
@@ -479,16 +543,16 @@ async function downloadMedia(msg) {
             await api.sendMessage(`Selamat *${data[event.senderID].nama}*, Kamu telah naik ke level ${data[event.senderID].level}!`, event.threadID);
         }
         simpan();
-        
+
 // ONCHAT AYANOKOJI
 const senderNum = event.senderID.split('@')[0].split(':')[0];
 const senderFull = event.senderID;
 const botNum = (sock.user.id || "").split('@')[0].split(':')[0];
-const isAdmin = admin.includes(senderNum) 
-  || admin.includes(senderFull) 
+const isAdmin = admin.includes(senderNum)
+  || admin.includes(senderFull)
   || admin.includes(event.senderID.split('@')[0])
-  || senderNum === botNum 
-  || senderNum === nomorBot.replace(/[^0-9]/g, '');   
+  || senderNum === botNum
+  || senderNum === nomorBot.replace(/[^0-9]/g, '');
         if (global.Ayanokoji.maintain === true && !isAdmin || chatdm === false && event.isGroup == false && !isAdmin) return;
         addData(event.senderID);
         if (body.toLowerCase() == "prefix") return api.sendMessage(`Awalan ${nama} adalah: ${awalan}`, event.threadID, event.messageID);
@@ -528,7 +592,6 @@ const isAdmin = admin.includes(senderNum)
                             global.KiyotakaHandlers.delete(repliedID)
                             return;
                         }
-
                         handler.sudahDijawab = true
                         global.KiyotakaHandlers.delete(repliedID)
                         if (handler.timeoutId) clearTimeout(handler.timeoutId)
@@ -551,7 +614,7 @@ if (!body.startsWith(awalan)) return;
 const parts = body.slice(awalan.length).trim().split(/ +/);
 const cmd = parts.shift().toLowerCase();
 const args = parts;
-   
+
   // AYANOKOJI GAME
 const https = require("https");
 const fb = axios.create({
@@ -576,24 +639,19 @@ const sudahDiproses = new Set();
 async function hadyGame(game) {
   if (lagiJalan[game]) return
   lagiJalan[game] = true
-
   try {
     const { data: claims } = await fbGet(`${FB}/${game}/claims.json`)
     if (!claims) return
-
     for (const [key, claim] of Object.entries(claims)) {
       const tanda = `${game}:${key}`
       if (sudahDiproses.has(tanda)) continue
       sudahDiproses.add(tanda)
-
       await fb.delete(`${FB}/${game}/claims/${key}.json`)
-
       const resToken = await fb.get(`${FB}/${game}/tokens/${claim.token}.json`, {
         headers: { "X-Firebase-ETag": "true" }
       })
       const tokenData = resToken.data
       if (!tokenData || Date.now() > tokenData.exp) continue
-
       try {
         await fb.delete(`${FB}/${game}/tokens/${claim.token}.json`, {
           headers: { "if-match": resToken.headers.etag }
@@ -602,21 +660,14 @@ async function hadyGame(game) {
         if (e.response?.status === 412) continue
         throw e
       }
-
       const skor = Math.min(Number(claim.skor) || 0, 10000)
       const user = getData(tokenData.id) || {}
       const rekorBaru = skor > (user[game] || 0)
-
-      if (rekorBaru) {
-        setUser(tokenData.id, game, skor)
-      }
-
+      if (rekorBaru) setUser(tokenData.id, game, skor)
       const hadiah = Math.floor(skor / 50)
       const exp = Math.floor(skor / 10)
-
       if (hadiah > 0) setUser(tokenData.id, "yen", (user.yen || 0) + hadiah)
       if (exp > 0) setUser(tokenData.id, "exp", (user.exp || 0) + exp)
-
       const threadID = claim.threadID || tokenData.threadID
       if (threadID) {
         const nama = user.nama || user.name || String(tokenData.id).split("@")[0]
@@ -640,7 +691,7 @@ if (!global.hadyGameInterval) {
     hadyGame("sos")
   }, 4000)
 }
-      
+
 // CMDS AYANOKOJI
         async function hady_cmd(cmd, api, event) {
             const args = parts;
@@ -673,9 +724,7 @@ if (!global.hadyGameInterval) {
     const sekarang = Date.now()
     const terakhir = global.kuldownNotif.get(key) || 0
     const durasi = (hady.kuldown || 5) * 1000
-    if (sekarang - terakhir < durasi) {
-        return
-    }
+    if (sekarang - terakhir < durasi) return
     global.kuldownNotif.set(key, sekarang)
     setTimeout(() => {
         const cek = global.kuldownNotif.get(key)
@@ -685,7 +734,7 @@ if (!global.hadyGameInterval) {
 }
                     console.log(ayanokoji("perintah") + `Menjalankan perintah ${hady.nama}.`);
                     addData(event.senderID);
-                    data[event.senderID].cmd += 1;
+                    if (data[event.senderID]) data[event.senderID].cmd += 1;
                     simpan();
                     if (!hady.peran || hady.peran == 0) {
                         return await Ayanokoji({ api, event, args, setUser, getData, upgit, upkode });
@@ -712,6 +761,15 @@ if (!global.hadyGameInterval) {
 }
 hadyBot();
 
+//WEBVIEW AYANOKOJI
+app.get('/', (req, res) => {
+ res.sendFile(path.join(__dirname, 'hady-zen', 'kiyotaka', 'ayanokoji.html'));
+});
+app.use((req, res, next) => {
+  res.status(404).sendFile(path.join(__dirname, 'hady-zen', 'kiyotaka', 'kiyotaka.html'));
+});
+app.listen(3000);
+
 setInterval(async () => {
   if (global.gc) {
     global.gc();
@@ -721,15 +779,6 @@ setInterval(async () => {
   const m = process.memoryUsage();
   const mb = n => Math.round(n / 1024 / 1024);
 }, 15000);
-
-//WEBVIEW AYANOKOJI 
-app.get('/', (req, res) => {
- res.sendFile(path.join(__dirname, 'hady-zen', 'kiyotaka', 'ayanokoji.html'));
-});
-app.use((req, res, next) => {
-  res.status(404).sendFile(path.join(__dirname, 'hady-zen', 'kiyotaka', 'kiyotaka.html'));
-});
-app.listen(3000);
 
 process.on('unhandledRejection', error => console.log(logo.error + error));
 process.on('uncaughtException', error => console.log(logo.error + error));
