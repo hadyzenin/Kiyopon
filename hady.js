@@ -82,7 +82,8 @@ const DEFAULT_USER = {
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
 };
 
 const normalId = (id) => String(id || "").replace(/[^0-9]/g, "");
@@ -173,7 +174,7 @@ function setUser(id, item, value) {
         return;
     }
     if (!data[id]) return;
-    const stringItem = ["nama", "pp", "bg", "title", "flag", "daily", "race", "lovers"];
+    const stringItem = ["nama", "pp", "bg", "title", "flag", "daily", "race", "lovers", "border"];
     const numberItem = ["yen", "exp", "level", "chat", "gacha", "rein", "cmd", "streak", "skata", "mtkez", "mtkhard", "kimia", "sdx", "rps", "chess", "ttt", "sos"];
     if (stringItem.includes(item)) {
         data[id][item] = value;
