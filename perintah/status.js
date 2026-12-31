@@ -25,6 +25,23 @@ const loadSafe = async (src) => {
   catch { return null }
 }
 
+async function loadBorderHD(src) {
+  if (!src) return null;
+  try {
+    const sharp = require("sharp");
+    const axios = require("axios");
+    const r = await axios.get(src, { responseType: "arraybuffer", timeout: 15000 });
+    const buf = await sharp(Buffer.from(r.data))
+      .resize(1024, 1024, { kernel: "lanczos3", fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .sharpen({ sigma: 1.2 })
+      .png()
+      .toBuffer();
+    return await Canvas.loadImage(buf);
+  } catch {
+    return loadSafe(src);
+  }
+}
+
 let templateCache = null
 async function ambilTemplate() {
   if (!templateCache) templateCache = await loadSafe(TEMPLATE_URL)
@@ -112,38 +129,48 @@ function drawBlurCover(ctx, img, W, H) {
   ctx.restore();
 }
 
-function drawAvatarCenter(ctx, img, cx, cy, size, warna) {
+function drawAvatarCenter(ctx, img, cx, cy, size, warna, borderImg) {
   const s = Math.max(size / img.width, size / img.height);
   const x = cx - size / 2, y = cy - size / 2;
-  ctx.save();
-  ctx.shadowColor = rgba(warna, 0.95);
-  ctx.shadowBlur = 35;
-  ctx.beginPath();
-  ctx.arc(cx, cy, size / 2 + 6, 0, Math.PI * 2);
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = rgba(warna, 1);
-  ctx.stroke();
-  ctx.restore();
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, size / 2 + 14, 0, Math.PI * 2);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = rgba(campurPutih(warna, 0.5), 0.65);
-  ctx.stroke();
-  ctx.restore();
+  if (!borderImg) {
+    ctx.save();
+    ctx.shadowColor = rgba(warna, 0.95);
+    ctx.shadowBlur = 35;
+    ctx.beginPath();
+    ctx.arc(cx, cy, size / 2 + 6, 0, Math.PI * 2);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = rgba(warna, 1);
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, size / 2 + 14, 0, Math.PI * 2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = rgba(campurPutih(warna, 0.5), 0.65);
+    ctx.stroke();
+    ctx.restore();
+  }
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
   ctx.clip();
   ctx.drawImage(img, x - (img.width * s - size) / 2, y - (img.height * s - size) / 2, img.width * s, img.height * s);
   ctx.restore();
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = rgba(campurPutih(warna, 0.6), 0.35);
-  ctx.stroke();
-  ctx.restore();
+  if (borderImg) {
+    const bs = size * 1.32;
+    ctx.save();
+    ctx.filter = "contrast(1.06) saturate(1.12)";
+    ctx.drawImage(borderImg, cx - bs / 2, cy - bs / 2, bs, bs);
+    ctx.restore();
+  } else {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = rgba(campurPutih(warna, 0.6), 0.35);
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function glassBox(ctx, x, y, w, h, r, border, glow, glowColor) {
@@ -203,7 +230,7 @@ module.exports = {
   hady: {
     nama: "status",
     penulis: "Hady Zen",
-    kuldown: 30,
+    kuldown: 80,
     peran: 0,
     tutor: "",
     kategori: "info"
@@ -230,18 +257,21 @@ module.exports = {
     const loversData = loversId ? getData(loversId) : null;
     const loversNama = loversData?.nama || (loversId ? String(loversId).split("@")[0] : "Jomblo");
 
-    const [template, background, avatar, bendera] = await Promise.all([
+    const [template, background, avatar, bendera, borderImg] = await Promise.all([
       ambilTemplate(),
       loadSafe(bg),
       loadSafe(pp),
-      loadSafe(`https://flagcdn.com/w160/${flag}.png`)
+      loadSafe(`https://flagcdn.com/w160/${flag}.png`),
+      loadBorderHD(data.border)
     ]);
     if (!template) return api.sendMessage("Template gagal ke-load.", threadID, messageID);
     const W = template.width, H = template.height;
     const X = (p) => p * W, Y = (p) => p * H, F = (p) => p * W;
 
-    const canvas = Canvas.createCanvas(W, H);
+    const SKALA = 2;
+    const canvas = Canvas.createCanvas(W * SKALA, H * SKALA);
     const ctx = canvas.getContext("2d");
+    ctx.scale(SKALA, SKALA);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
@@ -311,7 +341,7 @@ module.exports = {
       ctx.restore();
     }
 
-    if (avatar) drawAvatarCenter(ctx, avatar, X(POS.pp.cx), Y(POS.pp.cy), X(POS.pp.size), warna);
+    if (avatar) drawAvatarCenter(ctx, avatar, X(POS.pp.cx), Y(POS.pp.cy), X(POS.pp.size), warna, borderImg);
 
     neonText(ctx, nama, X(POS.dev.x) - F(0.014), Y(POS.nama.y), `900 ${F(0.042)}px Sans`, "#ffffff", "rgba(255,255,255,0.6)");
     const raceLangka = ["Dragonkin", "Vampire", "Demon", "Angel"].includes(race);
