@@ -10,7 +10,8 @@ module.exports = {
     kuldown: 10,
     peran: 0,
     tutor: "<reply/kosong>",
-    kategori: "alat"
+    kategori: "alat",
+    harga: 10
   },
   Ayanokoji: async function ({ api, event, getData, setUser }) {
     const senderID = event.senderID
