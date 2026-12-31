@@ -302,11 +302,9 @@ async function makeSistemCanvas(d, avatarImg) {
 
   ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(LX + 64, 640, LW - 128, 1);
   ctx.fillStyle = "#8AA3C0"; ctx.font = `15px ${FONT_SEMI}`;
-  ctx.fillText("PENGEMBANG", LX + 64, 676);
+  ctx.fillText("Developer", LX + 64, 676);
   ctx.fillStyle = "#fff"; ctx.font = `24px ${FONT_TITLE}`;
   ctx.fillText("Hady Zen", LX + 64, 710);
-  ctx.fillStyle = "#2AA5E0"; ctx.font = `17px ${FONT_BODY}`;
-  ctx.fillText("github.com/hadyzenin", LX + 64, 744);
 
   const RX = 632, RW = W - RX - 56;
 
