@@ -335,7 +335,7 @@ async function makeInvCanvas(cards, ownerName, page, totalPages) {
 
 module.exports = {
   hady: {
-    nama: "ba", penulis: "Hady Zen", kuldown: 8, peran: 0,
+    nama: "ba", penulis: "Hady Zen", kuldown: 8, peran: 0, harga: 15,
     tutor: "<pull/bulk/inv/sell/wipe/lock/unlock/show>", kategori: "gacha", harga: 15
   },
   Ayanokoji: async function ({ api, event, args, getData, setUser }) {
