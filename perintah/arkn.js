@@ -128,7 +128,7 @@ async function loadKARTU() {
       const { data } = await axios.get(KARTU_URL, { timeout: 10000 });
       const arr = Array.isArray(data) ? data : (data.cards || data.data || []);
       if (arr.length) {
-        const F = { 6: 0.05, 5: 0.09, 4: 0.12, 3: 1.1, 2: 1.2, 1: 1.3 };
+        const F = { 6: 0.05, 5: 0.10, 4: 0.12, 3: 1.1, 2: 1.2, 1: 1.3 };
         KARTU = arr.map(normalizeCard).filter(c => c.card);
         TOTAL_W = 0;
         for (const c of KARTU) { c._w = c.dropRate * F[c.b]; TOTAL_W += c._w; }
