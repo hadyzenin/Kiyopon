@@ -16,7 +16,7 @@ module.exports = {
     const { threadID, messageID } = event;
     const media = event.repliedMedia || event.media;
     if (!media) {
-      return api.sendMessage("Balas *foto* yang mau dijadikan stiker.", threadID, messageID);
+      return api.sendMessage("Balas *foto* buat jadi stiker, pakai *,sstiker* buat stiker bersuara.", threadID, messageID);
     }
 
     const isVideo = media.type?.includes("video") || media.mimetype?.includes("video") || media.mimetype?.includes("mp4");
