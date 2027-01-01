@@ -24,24 +24,25 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "16592213667989@lid": {
     "nama": "Kiyopon",
-    "yen": 10060,
-    "exp": 70,
-    "level": 3,
-    "chat": 218,
+    "yen": 11061,
+    "exp": 75,
+    "level": 8,
+    "chat": 220,
     "pp": "https://raw.githubusercontent.com/hadyzenin/hady-link/main/media/hady13.jpg",
     "bg": "https://raw.githubusercontent.com/hadyzenin/hady-link/main/media/hady12.jpg",
-    "title": "",
+    "title": "2027 With Wowo",
     "flag": "jp",
     "daily": null,
     "gacha": 0,
     "rein": 0,
     "race": "Human",
     "lovers": "",
-    "cmd": 10,
+    "cmd": 12,
     "streak": 0,
     "skata": 0,
     "mtkez": 0,
@@ -51,7 +52,8 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "218726293094485@lid": {
     "nama": "Kiyopon",
@@ -78,24 +80,25 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "121908804755470@lid": {
     "nama": "hadyy",
-    "yen": 17932,
-    "exp": 2,
-    "level": 3,
-    "chat": 1872,
+    "yen": 18871,
+    "exp": 72,
+    "level": 8,
+    "chat": 1929,
     "pp": "https://raw.githubusercontent.com/hadyzenin/hady-link/main/media/hady9.jpg",
-    "bg": "https://raw.githubusercontent.com/hadyzenin/hady-link/main/media/hady11.jpg",
-    "title": "",
+    "bg": "https://raw.githubusercontent.com/hadyzenin/hady-link/main/media/hady18.jpg",
+    "title": "2027 With Wowo",
     "flag": "jp",
     "daily": "2026-12-31",
     "gacha": 1625,
     "rein": 6,
     "race": "Beastkin",
     "lovers": "90495783026874@lid",
-    "cmd": 638,
+    "cmd": 668,
     "streak": 3,
     "skata": 0,
     "mtkez": 0,
@@ -105,41 +108,15 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 538,
-    "sos": 1900
-  },
-  "97990299652181@lid": {
-    "nama": "Kiyopon",
-    "yen": 83,
-    "exp": 65,
-    "level": 4,
-    "chat": 293,
-    "pp": "",
-    "bg": "",
-    "title": "",
-    "flag": "jp",
-    "daily": null,
-    "gacha": 0,
-    "rein": 0,
-    "race": "Human",
-    "lovers": "",
-    "cmd": 0,
-    "streak": 0,
-    "skata": 0,
-    "mtkez": 0,
-    "mtkhard": 0,
-    "kimia": 0,
-    "rps": 0,
-    "sdx": 0,
-    "chess": 0,
-    "ttt": 0,
-    "sos": 0
+    "sos": 1900,
+    "border": "https://dmxiaozi.uno/assets/frames/z/z1.png"
   },
   "90495783026874@lid": {
     "nama": "nraa",
-    "yen": 41,
-    "exp": 31,
-    "level": 10,
-    "chat": 748,
+    "yen": 1043,
+    "exp": 41,
+    "level": 15,
+    "chat": 756,
     "pp": "",
     "bg": "",
     "title": "Istri hady",
@@ -149,7 +126,7 @@
     "rein": 1,
     "race": "Halfling",
     "lovers": "121908804755470@lid",
-    "cmd": 281,
+    "cmd": 283,
     "streak": 0,
     "skata": 0,
     "mtkez": 14,
@@ -159,7 +136,8 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 652,
-    "sos": 3200
+    "sos": 3200,
+    "border": null
   },
   "59906220638356@lid": {
     "nama": "MTK KOK EZ",
@@ -186,34 +164,8 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 100
-  },
-  "49289782923426@lid": {
-    "nama": "Kiyopon",
-    "yen": 92,
-    "exp": 10,
-    "level": 5,
-    "chat": 331,
-    "pp": "",
-    "bg": "",
-    "title": "",
-    "flag": "jp",
-    "daily": null,
-    "gacha": 0,
-    "rein": 0,
-    "race": "Human",
-    "lovers": "",
-    "cmd": 0,
-    "streak": 0,
-    "skata": 0,
-    "mtkez": 0,
-    "mtkhard": 0,
-    "kimia": 0,
-    "rps": 0,
-    "sdx": 0,
-    "chess": 0,
-    "ttt": 0,
-    "sos": 0
+    "sos": 100,
+    "border": null
   },
   "231786583986357@lid": {
     "nama": "Kiyopon",
@@ -240,7 +192,8 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "253086031438003@lid": {
     "nama": "Kiyopon",
@@ -267,7 +220,8 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "222737272451180@lid": {
     "nama": "Kiyopon",
@@ -294,14 +248,15 @@
     "sdx": 0,
     "chess": 1157,
     "ttt": 269,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "104402551619625@lid": {
     "nama": "Kiyopon",
     "yen": 11,
     "exp": 5,
     "level": 1,
-    "chat": 4,
+    "chat": 6,
     "pp": "",
     "bg": "",
     "title": "",
@@ -311,7 +266,7 @@
     "rein": 0,
     "race": "Human",
     "lovers": "",
-    "cmd": 0,
+    "cmd": 1,
     "streak": 0,
     "skata": 0,
     "mtkez": 0,
@@ -321,14 +276,15 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "264050999083032@lid": {
     "nama": "Kiyopon",
-    "yen": 11,
-    "exp": 5,
+    "yen": 12,
+    "exp": 10,
     "level": 1,
-    "chat": 4,
+    "chat": 8,
     "pp": "",
     "bg": "",
     "title": "",
@@ -348,7 +304,8 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "63440995500083@lid": {
     "nama": "Kiyopon",
@@ -375,7 +332,8 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "22545088663770@lid": {
     "nama": "Kiyopon",
@@ -402,7 +360,8 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "148241249230852@lid": {
     "nama": "Kiyopon",
@@ -429,24 +388,25 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "226113066393786@lid": {
     "nama": "Kiyopon",
-    "yen": 3934,
+    "yen": 3814,
     "exp": 0,
     "level": 7,
-    "chat": 482,
+    "chat": 483,
     "pp": "",
     "bg": "",
     "title": "",
     "flag": "jp",
     "daily": null,
-    "gacha": 2477,
+    "gacha": 2487,
     "rein": 0,
     "race": "Human",
     "lovers": "",
-    "cmd": 290,
+    "cmd": 291,
     "streak": 0,
     "skata": 0,
     "mtkez": 0,
@@ -456,7 +416,8 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "173238344777916@lid": {
     "nama": "Kiyopon",
@@ -483,7 +444,8 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "265940684001295@lid": {
     "nama": "Kiyopon",
@@ -510,14 +472,15 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "51604568989800@lid": {
     "nama": "miaw",
-    "yen": 7673,
-    "exp": 34,
+    "yen": 7674,
+    "exp": 39,
     "level": 2,
-    "chat": 595,
+    "chat": 596,
     "pp": "",
     "bg": "",
     "title": "",
@@ -527,7 +490,7 @@
     "rein": 2,
     "race": "Elf",
     "lovers": "",
-    "cmd": 430,
+    "cmd": 431,
     "streak": 2,
     "skata": 0,
     "mtkez": 0,
@@ -537,14 +500,15 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 573,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "53158994800863@lid": {
     "nama": "Kiyopon",
-    "yen": 124,
-    "exp": 71,
+    "yen": 126,
+    "exp": 81,
     "level": 6,
-    "chat": 436,
+    "chat": 446,
     "pp": "",
     "bg": "",
     "title": "",
@@ -564,7 +528,8 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 268,
-    "sos": 0
+    "sos": 0,
+    "border": null
   },
   "12640709525756@lid": {
     "nama": "Kiyopon",
@@ -591,33 +556,7 @@
     "sdx": 0,
     "chess": 0,
     "ttt": 0,
-    "sos": 0
-  },
-  "6283165195387:6@s.whatsapp.net": {
-    "nama": "Kiyopon",
-    "yen": 10,
-    "exp": 0,
-    "level": 1,
-    "chat": 2,
-    "pp": "",
-    "bg": "",
-    "title": "",
-    "flag": "jp",
-    "daily": null,
-    "gacha": 0,
-    "rein": 0,
-    "race": "Human",
-    "lovers": "",
-    "cmd": 0,
-    "streak": 0,
-    "skata": 0,
-    "mtkez": 0,
-    "mtkhard": 0,
-    "kimia": 0,
-    "rps": 0,
-    "sdx": 0,
-    "chess": 0,
-    "ttt": 0,
-    "sos": 0
+    "sos": 0,
+    "border": null
   }
 }
