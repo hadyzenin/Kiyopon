@@ -167,7 +167,7 @@ async function cariBaru(api, event, query, getData, setUser) {
     const msgID = info?.key?.id
     if (!msgID) return
 
-    setUser(event.senderID, "yen", (userData.yen || 0) - 3)
+    setUser(event.senderID, "yen", (userData.yen || 0) - 5)
 
     const timeoutId = setTimeout(() => {
       global.KiyotakaHandlers.delete(msgID)
@@ -197,7 +197,7 @@ async function cariBaru(api, event, query, getData, setUser) {
           return true
         }
 
-        api.sendMessage(`Balas pakai angka *1 sampai ${fotos.length}*.`, event.threadID, event.messageID)
+        api.sendMessage(`Pilihan gak ada, pencarian hangus.`, event.threadID, event.messageID)
         return true
       }
     })
@@ -214,7 +214,7 @@ module.exports = {
     peran: 0,
     tutor: "<cari> <reply>",
     kategori: "media",
-    harga: 3
+    harga: 5
   },
 
   Ayanokoji: async function ({ api, event, args, getData, setUser }) {
