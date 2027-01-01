@@ -50,7 +50,7 @@ const PAJAK_PATH = path.join('hady-zen', 'pajak.json');
 const BAN_PATH = path.join("hady-zen", "ban.json");
 let banCache = { mtime: 0, ids: new Set() };
 const PAJAK = {
-    persen: 0.30,
+    persen: 0.20,
     minimalYen: 10000,
     interval: 7 * 24 * 60 * 60 * 1000
 };
