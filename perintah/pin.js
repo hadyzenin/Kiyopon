@@ -184,7 +184,7 @@ async function cariBaru(api, event, query, getData, setUser) {
           const idx = parseInt(teks) - 1
 
           if (idx < 0 || idx >= fotos.length) {
-            api.sendMessage(`Nomor gak ada, pilih *1 sampai ${fotos.length}*.`, event.threadID, event.messageID)
+            api.sendMessage(`Pilihan gak ada, pencarian hangus.`, event.threadID, event.messageID)
             return true
           }
 
