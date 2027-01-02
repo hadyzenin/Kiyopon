@@ -502,5 +502,85 @@
     "capacity": 15,
     "level": 2,
     "exp": 11
+  },
+  "248305716052144@lid": {
+    "bait": 0,
+    "rod": 0,
+    "inv": {
+      "Wader|1": {
+        "id": 6,
+        "nama": "Wader",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.2,
+        "totalHarga": 1
+      },
+      "Lele|1": {
+        "id": 3,
+        "nama": "Lele",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.3,
+        "totalHarga": 1
+      },
+      "Nila|2": {
+        "id": 7,
+        "nama": "Nila",
+        "bintang": 2,
+        "jumlah": 1,
+        "totalBerat": 1.1,
+        "totalHarga": 6
+      },
+      "Ikan Kecil|1": {
+        "id": 1,
+        "nama": "Ikan Kecil",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.4,
+        "totalHarga": 1
+      },
+      "Betok|1": {
+        "id": 31,
+        "nama": "Betok",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.4,
+        "totalHarga": 1
+      },
+      "Gabus|1": {
+        "id": 32,
+        "nama": "Gabus",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 1,
+        "totalHarga": 3
+      },
+      "Baung|2": {
+        "id": 34,
+        "nama": "Baung",
+        "bintang": 2,
+        "jumlah": 1,
+        "totalBerat": 1.1,
+        "totalHarga": 6
+      },
+      "Ikan Mas|1": {
+        "id": 2,
+        "nama": "Ikan Mas",
+        "bintang": 1,
+        "jumlah": 1,
+        "totalBerat": 0.6,
+        "totalHarga": 2
+      }
+    },
+    "caught": 8,
+    "earned": 0,
+    "best": {
+      "nama": "Nila",
+      "bintang": 2,
+      "berat": 1.1
+    },
+    "capacity": 15,
+    "level": 1,
+    "exp": 62
   }
 }
