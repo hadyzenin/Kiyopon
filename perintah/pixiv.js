@@ -11,7 +11,7 @@ const DOMAIN_PROXY = "i.pixiv.re"
 
 const CONFIG = {
   jumlahFoto: 10,
-  durasiSesi: 60 * 1000,
+  durasiSesi: 5 * 60 * 1000,
   hargaBiasa: 5,
   hargaR18: 100,
   canvas: { width: 800, height: 350, pad: 6, cols: 5, rows: 2 },
@@ -178,7 +178,6 @@ async function kirimFotoHD(api, buffer, urlAsli, id, caption, threadID, messageI
   const mime = ext === "png" ? "image/png" : "image/jpeg"
   const fileName = `pixiv_${id}_HD.${ext}`
 
-  // Optimasi kualitas maksimal (100% tanpa chroma subsampling) agar tetap tajam
   let hdBuffer = buffer
   try {
     const img = sharp(buffer)
@@ -187,7 +186,6 @@ async function kirimFotoHD(api, buffer, urlAsli, id, caption, threadID, messageI
       : await img.jpeg({ quality: 100, chromaSubsampling: "4:4:4" }).toBuffer()
   } catch (e) {}
 
-  // Kirim sebagai dokumen agar WhatsApp tidak mengompresi resolusi HD-nya
   if (typeof api.sendDocument === "function") {
     return await api.sendDocument(hdBuffer, fileName, mime, caption, threadID, messageID)
   }
@@ -233,7 +231,7 @@ async function cariBaru(api, event, query, isR18, getData, setUser) {
       throw e
     }
 
-    const caption = `Balas foto ini, ketik *1 - ${fotos.length}* buat ambil fotonya\nBerlaku *1 menit*, balas 1x langsung hangus.`
+    const caption = `Balas foto ini, ketik *1 - ${fotos.length}* buat ambil fotonya\nBerlaku *5 menit*, balas 1x langsung hangus.`
     const info = await api.sendImage(canvas, caption, event.threadID, event.messageID)
     const msgID = info?.key?.id
     if (!msgID) return
@@ -255,7 +253,7 @@ async function cariBaru(api, event, query, isR18, getData, setUser) {
           const idx = parseInt(teks) - 1
 
           if (idx < 0 || idx >= fotos.length) {
-            api.sendMessage(`Nomor gak ada, pilih *1 sampai ${fotos.length}*.`, event.threadID, event.messageID)
+            api.sendMessage(`Pilihan gak ada, pencarian hangus.`, event.threadID, event.messageID)
             return true
           }
 
